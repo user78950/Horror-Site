@@ -166,7 +166,7 @@
       </section>
     </div>
 
-    <aside class="layout__side" aria-label="창작 코치">
+    <aside class="layout__side layout__side--remote" aria-label="창작 코치">
       <section class="panel" style="gap: 14px">
         <h2 class="panel__title" style="font-size: 16px">공포 스토리텔러 비법</h2>
         <div class="tip"><span class="tip__num">01</span><div><p class="tip__title">구체적 시공간 명시</p><p class="tip__desc">“어느 날 밤”보다는 “2023년 11월 4일 새벽 3시 17분, 신림동 반지하방”처럼 정확한 환경을 묘사할 때 독자의 심리적 방어선이 무너집니다.</p></div></div>
@@ -188,6 +188,27 @@
           <li>점프스케어 플래시 영상(깜놀 짤)은 경고 태그 필수</li>
           <li>과도한 신체 훼손·유혈 묘사(고어)는 올릴 수 없음</li>
         </ul>
+      </section>
+
+      <!-- 연출 리모컨: 본문을 쓰느라 위쪽 "연출 넣기" 버튼이 화면 밖으로 나가면 나타나서 스크롤을 따라와요 (app.js) -->
+      <section class="fx-remote" id="fx-remote" aria-label="연출 리모컨" hidden>
+        <button type="button" class="fx-remote__head" id="fx-remote-toggle" aria-expanded="true" aria-controls="fx-remote-body">
+          <span class="fx-remote__title">연출 리모컨</span>
+          <span class="fx-remote__arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="fx-remote__body" id="fx-remote-body">
+          <p class="fx-remote__now">지금 문단: <strong id="fx-remote-now">본문을 클릭해 주세요</strong></p>
+          <div class="fx-remote__tabs" role="group" aria-label="연출 종류">
+            <button type="button" class="toggle fx-remote__tab" data-remote-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="toggle fx-remote__tab" data-remote-filter="sound" aria-pressed="false">효과음</button>
+          </div>
+          <div class="fx-remote__list" id="fx-remote-list"></div>
+          <div class="fx-remote__foot">
+            <button type="button" class="btn btn--ghost btn--sm" id="fx-remote-preview">다시 보기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="fx-remote-remove">연출 빼기</button>
+          </div>
+          <p class="fx-remote__msg" id="fx-remote-msg" aria-live="polite"></p>
+        </div>
       </section>
     </aside>
   </div>

@@ -451,11 +451,32 @@
     const fxCount = $('#fx-count');
     let filter = 'all';
 
-    const say = (text) => { if (msg) msg.textContent = text; };
+    // 연출 리모컨 (스크롤을 따라다니는 작은 메뉴)
+    const remote = $('#fx-remote');
+    const remoteList = $('#fx-remote-list');
+    const remoteMsg = $('#fx-remote-msg');
+    const remoteNow = $('#fx-remote-now');
+    let remoteFilter = 'all';
+
+    // 안내 문구는 위 메뉴와 리모컨 양쪽에 똑같이 보여 줌
+    const say = (text) => {
+      if (msg) msg.textContent = text;
+      if (remoteMsg) remoteMsg.textContent = text;
+    };
 
     const isSound = (fx) => fx.id === 'knock' || fx.id === 'scream' || fx.id.startsWith('snd-');
 
+    // 리모컨 맨 위 "지금 문단: ○○" 표시
+    const updateNow = () => {
+      if (!remoteNow) return;
+      const block = currentBlock();
+      if (!block) remoteNow.textContent = '본문을 클릭해 주세요';
+      else if (block.dataset.fx) remoteNow.textContent = block.dataset.fxLabel || block.dataset.fx;
+      else remoteNow.textContent = '연출 없음';
+    };
+
     const updateCount = () => {
+      updateNow();
       if (!fxCount) return;
       const blocks = $$('[data-fx]', editor);
       const paid = blocks.filter((b) => b.dataset.fxTier === 'paid').length;
@@ -479,26 +500,45 @@
       say(`“${fx.name}”을 넣었어요. 독자가 이 문단까지 스크롤하면 재생돼요.`);
     };
 
-    // 메뉴 항목 만들기 (직접 넣은 효과음 파일을 불러오면 다시 그림)
-    const renderMenu = () => {
-      if (!FX || !grid) return;
-      grid.textContent = '';
-      FX.CATALOG.filter((fx) => filter === 'all' || isSound(fx)).forEach((fx) => {
+    // 연출 버튼 목록 만들기. compact = 리모컨용(설명은 마우스를 올리면 보임)
+    const fillItems = (box, mode, compact) => {
+      box.textContent = '';
+      FX.CATALOG.filter((fx) => mode === 'all' || isSound(fx)).forEach((fx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'fx-menu__item';
-        btn.innerHTML = '<span class="fx-menu__name"></span><span class="fx-menu__desc"></span>';
-        const name = $('.fx-menu__name', btn);
+        btn.className = compact ? 'fx-remote__item' : 'fx-menu__item';
+        const name = document.createElement('span');
+        name.className = 'fx-menu__name';
         name.textContent = fx.name;
         const chip = document.createElement('span');
         chip.className = 'chip ' + (fx.tier === 'paid' ? 'chip--red' : '');
         chip.textContent = fx.tier === 'paid' ? '유료' : '무료';
         name.append(chip);
-        $('.fx-menu__desc', btn).textContent = fx.desc;
+        btn.append(name);
+        if (compact) {
+          btn.title = fx.desc;
+        } else {
+          const desc = document.createElement('span');
+          desc.className = 'fx-menu__desc';
+          desc.textContent = fx.desc;
+          btn.append(desc);
+        }
         btn.addEventListener('mousedown', (e) => e.preventDefault());   // 본문 커서를 잃지 않게
         btn.addEventListener('click', () => applyFx(fx));
-        grid.append(btn);
+        box.append(btn);
       });
+    };
+
+    const renderRemote = () => {
+      if (!FX || !remoteList) return;
+      fillItems(remoteList, remoteFilter, true);
+      $$('[data-remote-filter]', remote).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.remoteFilter === remoteFilter)));
+    };
+
+    // 메뉴 항목 만들기 (직접 넣은 효과음 파일을 불러오면 다시 그림)
+    const renderMenu = () => {
+      if (!FX || !grid) return;
+      fillItems(grid, filter, false);
       if (menuTitle) menuTitle.textContent = filter === 'all' ? '연출 고르기' : '효과음 고르기';
       if (showAll) showAll.hidden = filter === 'all';
     };
@@ -532,30 +572,93 @@
       if (FX.SETTINGS.paidUnlocked && $('.fx-menu__hint', fxMenu)) {
         $('.fx-menu__hint', fxMenu).append(' 지금은 베타 기간이라 유료 연출도 무료로 쓸 수 있어요.');
       }
-      document.addEventListener('horrorfx:sounds-loaded', renderMenu);
+      document.addEventListener('horrorfx:sounds-loaded', () => { renderMenu(); renderRemote(); });
 
-      const removeBtn = $('#fx-remove');
-      if (removeBtn) {
-        removeBtn.addEventListener('mousedown', (e) => e.preventDefault());
-        removeBtn.addEventListener('click', () => {
-          const block = currentBlock();
-          if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
-          delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel;
-          updateCount();
-          say('연출을 뺐어요.');
-        });
+      const removeFx = () => {
+        const block = currentBlock();
+        if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
+        delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel;
+        updateCount();
+        say('연출을 뺐어요.');
+      };
+      const previewFx = () => {
+        const block = currentBlock();
+        if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
+        const fx = FX.byId(block.dataset.fx);
+        if (fx && fx.sound && !FX.isSoundOn()) FX.enableSound();
+        FX.preview(block.dataset.fx, block);
+      };
+      // 위 메뉴의 버튼과 리모컨의 버튼이 같은 일을 함
+      [['#fx-remove', removeFx], ['#fx-remote-remove', removeFx], ['#fx-preview', previewFx], ['#fx-remote-preview', previewFx]].forEach(([sel, fn]) => {
+        const btn = $(sel);
+        if (!btn) return;
+        btn.addEventListener('mousedown', (e) => e.preventDefault());   // 본문 커서를 잃지 않게
+        btn.addEventListener('click', fn);
+      });
+
+      if (remote) setupRemote();
+    }
+
+    /* ---------- 연출 리모컨: 위쪽 툴바가 화면 밖으로 나가고 본문이 보일 때만 나타남 ---------- */
+    function setupRemote() {
+      const formatBar = $('.format-bar');
+      const header = $('.site-header');
+      const side = remote.closest('.layout__side');
+      const main = $('.layout__main');
+      const toggle = $('#fx-remote-toggle');
+      const body = $('#fx-remote-body');
+      let barVisible = true;
+      let editorVisible = false;
+      let floating = null;
+
+      renderRemote();
+      updateNow();
+
+      $$('button', remote).forEach((b) => b.addEventListener('mousedown', (e) => e.preventDefault()));
+      $$('[data-remote-filter]', remote).forEach((b) => {
+        b.addEventListener('click', () => { remoteFilter = b.dataset.remoteFilter; renderRemote(); });
+      });
+
+      const setOpen = (open) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        body.hidden = !open;
+      };
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+
+      // 화면이 좁아 오른쪽 칸이 본문 아래로 내려가면 → 오른쪽 아래에 떠 있는 작은 버튼(처음엔 접힘)
+      // 화면이 넓으면 → 오른쪽 칸 안에서 스크롤을 따라옴(처음엔 펼침)
+      const place = () => {
+        const headerH = header ? header.offsetHeight : 0;
+        remote.style.setProperty('--fx-remote-top', headerH + 16 + 'px');
+        const wrapped = side && main ? side.offsetTop > main.offsetTop + 10 : true;
+        if (wrapped !== floating) {
+          floating = wrapped;
+          remote.classList.toggle('is-floating', floating);
+          setOpen(!floating);
+        }
+      };
+
+      const refresh = () => {
+        remote.hidden = barVisible || !editorVisible;
+        if (!remote.hidden) { place(); updateNow(); }
+      };
+
+      if ('IntersectionObserver' in window && formatBar) {
+        // 고정된 맨 위 메뉴(헤더)에 가려진 부분은 "안 보임"으로 침
+        const headerH = header ? header.offsetHeight : 0;
+        new IntersectionObserver(([entry]) => { barVisible = entry.isIntersecting; refresh(); },
+          { rootMargin: `-${headerH}px 0px 0px 0px` }).observe(formatBar);
+        new IntersectionObserver(([entry]) => { editorVisible = entry.isIntersecting; refresh(); })
+          .observe(editor);
       }
-      const previewBtn = $('#fx-preview');
-      if (previewBtn) {
-        previewBtn.addEventListener('mousedown', (e) => e.preventDefault());
-        previewBtn.addEventListener('click', () => {
-          const block = currentBlock();
-          if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
-          const fx = FX.byId(block.dataset.fx);
-          if (fx && fx.sound && !FX.isSoundOn()) FX.enableSound();
-          FX.preview(block.dataset.fx, block);
-        });
-      }
+      window.addEventListener('resize', () => { if (!remote.hidden) place(); });
+
+      // 본문에서 커서를 옮기면 "지금 문단" 표시를 바꿈
+      document.addEventListener('selectionchange', () => {
+        if (remote.hidden) return;
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) { remember(); updateNow(); }
+      });
     }
 
     // Enter로 새 문단을 만들면 브라우저가 연출 속성까지 복사하므로 새 문단에서는 지움

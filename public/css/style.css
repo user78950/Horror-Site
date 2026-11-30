@@ -1092,3 +1092,56 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .author-link { color: inherit; text-decoration: none; }
 .author-link:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- 연출 리모컨 (글쓰기 화면, 스크롤을 따라옴) ---------- */
+.layout__side--remote { align-self: stretch; }   /* 오른쪽 칸을 본문 높이만큼 늘려야 리모컨이 끝까지 따라와요 */
+.fx-remote {
+  position: sticky; top: var(--fx-remote-top, 84px); z-index: 5;
+  display: flex; flex-direction: column;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 42, 75, 0.35);
+  background: #16161c;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+.fx-remote[hidden] { display: none; }
+.fx-remote__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 0 14px;
+  border: 0; background: rgba(255, 42, 75, 0.1); color: var(--text);
+  text-align: left;
+}
+.fx-remote__title { font-family: var(--font-head); font-weight: 700; font-size: 14px; }
+.fx-remote__arrow { color: var(--blood-text); transition: transform .2s ease; }
+.fx-remote__head[aria-expanded="false"] .fx-remote__arrow { transform: rotate(180deg); }
+.fx-remote__body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.fx-remote__body[hidden] { display: none; }
+.fx-remote__now { font-size: 13px; color: var(--text-muted); }
+.fx-remote__now strong { color: var(--amber-text); font-weight: 600; }
+.fx-remote__tabs { display: flex; gap: 6px; }
+.fx-remote__tab { flex: 1; min-height: 34px; font-size: 13px; }
+.fx-remote__list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px;
+  max-height: min(48vh, 420px); overflow-y: auto; overscroll-behavior: contain;
+  padding-right: 2px;
+}
+.fx-remote__item {
+  display: flex; align-items: center;
+  min-height: 40px; padding: 6px 10px;
+  border-radius: 6px; border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+  text-align: left;
+}
+.fx-remote__item:hover, .fx-remote__item:focus-visible { border-color: var(--blood); }
+.fx-remote__item .fx-menu__name { font-size: 13px; flex-wrap: wrap; }
+.fx-remote__foot { display: flex; gap: 6px; }
+.fx-remote__foot .btn { flex: 1; }
+.fx-remote__msg { font-size: 12px; color: var(--amber-text); }
+.fx-remote__msg:empty { display: none; }
+
+/* 화면이 좁을 때: 오른쪽 아래에 떠 있는 작은 리모컨 */
+.fx-remote.is-floating {
+  position: fixed; top: auto; right: 16px; bottom: 16px; z-index: 30;
+  width: min(340px, calc(100vw - 32px));
+}
+.fx-remote.is-floating .fx-remote__list { max-height: 38vh; }
