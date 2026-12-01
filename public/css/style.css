@@ -1176,3 +1176,8 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
 .jump-picker--compact .jump-picker__grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
 .jump-picker--compact .jump-picker__name { font-size: 12px; }
 .jump-picker--compact .jump-picker__thumb { font-size: 16px; }
+
+/* 연출 미리보기 켜기·끄기 (글쓰기 화면) */
+.fx-preview-toggle { min-height: 34px; font-size: 13px; white-space: nowrap; }
+.fx-menu__head .fx-preview-toggle { margin-left: auto; }
+.fx-remote__body .fx-preview-toggle { width: 100%; }

@@ -64,7 +64,21 @@
     if (isMe) {
       const edit = el('a', 'btn btn--ghost btn--sm', '수정');
       edit.href = 'write.html?id=' + p.id;
-      foot.append(edit);
+      // 발행한 글 삭제 (서버에서 다시 한 번 작성자 본인인지 확인함)
+      const del = el('button', 'btn btn--ghost btn--sm', '삭제');
+      del.type = 'button';
+      del.addEventListener('click', async () => {
+        if (!confirm(`「${p.title}」을(를) 삭제할까요? 댓글과 소름도 함께 지워지고, 되돌릴 수 없어요.`)) return;
+        del.disabled = true;
+        try {
+          await api('/api/posts/' + p.id, 'DELETE');
+          loadPosts(true);
+        } catch (err) {
+          del.disabled = false;
+          alert(err.message);
+        }
+      });
+      foot.append(edit, del);
     }
     art.append(meta, text, foot);
     return art;

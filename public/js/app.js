@@ -466,6 +466,29 @@
 
     const isSound = (fx) => fx.id === 'knock' || fx.id === 'scream' || fx.id.startsWith('snd-');
 
+    /* ---------- 연출 미리보기 켜기·끄기 ----------
+       끄면 연출이나 점프스케어 사진을 골라도 미리보기가 뜨지 않아요.
+       "다시 보기" 버튼은 직접 누른 것이니 꺼져 있어도 미리보기를 보여 줘요.
+       설정은 이 브라우저에만 저장 (서버로 보내지 않음) */
+    const PREVIEW_KEY = 'editor-fx-preview';
+    let autoPreview = true;
+    try { autoPreview = localStorage.getItem(PREVIEW_KEY) !== '0'; } catch (e) { /* 저장소를 못 쓰면 켜진 상태 */ }
+    const previewToggles = $$('[data-preview-toggle]');
+    const paintPreviewToggles = () => previewToggles.forEach((b) => {
+      b.setAttribute('aria-pressed', String(autoPreview));
+      b.textContent = autoPreview ? '미리보기 켜짐' : '미리보기 꺼짐';
+    });
+    previewToggles.forEach((b) => {
+      b.addEventListener('mousedown', (e) => e.preventDefault());   // 본문 커서를 잃지 않게
+      b.addEventListener('click', () => {
+        autoPreview = !autoPreview;
+        try { localStorage.setItem(PREVIEW_KEY, autoPreview ? '1' : '0'); } catch (e) { /* 저장 못 해도 이번엔 적용 */ }
+        paintPreviewToggles();
+        say(autoPreview ? '연출을 고르면 바로 미리보기가 나와요.' : '이제 연출을 골라도 미리보기가 뜨지 않아요. 보고 싶을 땐 "다시 보기"를 눌러 주세요.');
+      });
+    });
+    paintPreviewToggles();
+
     /* ---------- 점프스케어 사진 고르기 (위 메뉴와 리모컨에 같은 칸) ---------- */
     const jumpPickers = ['#jump-picker', '#remote-jump-picker'].map((s) => $(s)).filter(Boolean);
 
@@ -500,8 +523,10 @@
       }
       block.dataset.fxImg = id;
       block.dataset.fxLabel = fxLabel(block, FX.byId('jump'));
-      if (!FX.isSoundOn()) FX.enableSound();
-      FX.preview('jump', block);
+      if (autoPreview) {
+        if (!FX.isSoundOn()) FX.enableSound();
+        FX.preview('jump', block);
+      }
       updateCount();
       say(id === 'random' ? '독자가 읽을 때마다 사진이 무작위로 골라져요.' : `“${pic ? pic.name : id}” 사진으로 바꿨어요.`);
     };
@@ -597,8 +622,10 @@
       }
       block.dataset.fxLabel = fxLabel(block, fx);
       lastBlock = block;
-      if (fx.sound && !FX.isSoundOn()) FX.enableSound();             // 이 클릭이 소리 허용 역할
-      FX.preview(fx.id, block);
+      if (autoPreview) {
+        if (fx.sound && !FX.isSoundOn()) FX.enableSound();           // 이 클릭이 소리 허용 역할
+        FX.preview(fx.id, block);
+      }
       updateCount();
       say(fx.id === 'jump'
         ? `“${fx.name}”을 넣었어요. 아래 "점프스케어 사진"에서 사진을 고를 수 있어요.`
