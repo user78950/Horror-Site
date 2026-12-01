@@ -17,6 +17,7 @@ const REQUIRED = [
   'public/js/app.js', 'public/js/auth.js', 'public/js/effects.js', 'public/js/firebase-auth.js', 'public/js/posts.js', 'public/js/comments.js', 'public/js/movies.js', 'public/js/report.js', 'public/js/admin.js', 'public/js/profile.js',
   'public/images/evidence-fingers.jpg', 'public/images/evidence-hall.jpg',
   'public/sounds/sounds.json', 'public/sounds/sample-bell.wav',
+  'lib/jumpscares.js', 'public/jumpscares/jumpscares.json',
   'public/uploads/.gitignore'
 ];
 
@@ -56,7 +57,9 @@ const CONTENT_CHECKS = [
   ['server.js', "app.use('/uploads'", '사진을 저장 위치(UPLOAD_DIR)에서 제공해야 해요'],
   ['routes/uploads.js', 'UPLOAD_DIR', '사진 올리기가 저장 위치 설정을 따라야 해요'],
   ['server.js', "app.use('/api/drafts'", '임시 저장 API 가 연결되어 있어야 해요'],
-  ['lib/cleanup.js', 'FROM drafts', '사진 정리가 임시 저장 글에 쓰인 사진을 지우지 않아야 해요']
+  ['lib/cleanup.js', 'FROM drafts', '사진 정리가 임시 저장 글에 쓰인 사진을 지우지 않아야 해요'],
+  ['server.js', "app.get('/api/jumpscares'", '점프스케어 사진 목록 API 가 있어야 해요'],
+  ['lib/sanitize.js', 'data-fx-img', '본문 정리가 점프스케어 사진 선택을 검사해야 해요']
 ];
 
 const root = process.cwd();

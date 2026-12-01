@@ -466,8 +466,105 @@
 
     const isSound = (fx) => fx.id === 'knock' || fx.id === 'scream' || fx.id.startsWith('snd-');
 
+    /* ---------- 점프스케어 사진 고르기 (위 메뉴와 리모컨에 같은 칸) ---------- */
+    const jumpPickers = ['#jump-picker', '#remote-jump-picker'].map((s) => $(s)).filter(Boolean);
+
+    // 문단 위에 보이는 이름표: "점프스케어 · 유료 · 무작위" / "점프스케어 · 유료 · 사진 이름"
+    const fxLabel = (block, fx) => {
+      let label = fx.name + ' · ' + (fx.tier === 'paid' ? '유료' : '무료');
+      const img = block.dataset.fxImg;
+      if (fx.id === 'jump' && img) {
+        const pic = img === 'random' ? null : FX.JUMPSCARES.find((x) => x.id === img);
+        label += ' · ' + (img === 'random' ? '무작위' : pic ? pic.name : img);
+      }
+      return label.slice(0, 40);
+    };
+
+    // 지금 문단이 점프스케어일 때만 보이고, 고른 사진에 표시
+    const updateJumpPickers = () => {
+      const block = currentBlock();
+      const on = !!(block && block.dataset.fx === 'jump');
+      jumpPickers.forEach((box) => {
+        box.hidden = !on;
+        $$('[data-jump-id]', box).forEach((b) => b.setAttribute('aria-pressed', String(on && b.dataset.jumpId === (block.dataset.fxImg || ''))));
+      });
+    };
+
+    const chooseJump = (id) => {
+      const block = currentBlock();
+      if (!block || block.dataset.fx !== 'jump') { say('점프스케어가 붙은 문단을 먼저 클릭해 주세요.'); return; }
+      const pic = FX.JUMPSCARES.find((x) => x.id === id);
+      if (pic && pic.tier === 'paid' && !FX.SETTINGS.paidUnlocked) {
+        say('유료 사진이에요. 결제 기능이 준비되면 사용할 수 있어요.');   // TODO(수익화): 결제 화면으로
+        return;
+      }
+      block.dataset.fxImg = id;
+      block.dataset.fxLabel = fxLabel(block, FX.byId('jump'));
+      if (!FX.isSoundOn()) FX.enableSound();
+      FX.preview('jump', block);
+      updateCount();
+      say(id === 'random' ? '독자가 읽을 때마다 사진이 무작위로 골라져요.' : `“${pic ? pic.name : id}” 사진으로 바꿨어요.`);
+    };
+
+    const renderJumpPickers = () => {
+      if (!FX || !FX.JUMPSCARES) return;
+      jumpPickers.forEach((box) => {
+        const gridEl = $('.jump-picker__grid', box);
+        gridEl.textContent = '';
+        if (!FX.JUMPSCARES.length) {
+          const p = document.createElement('p');
+          p.className = 'jump-picker__empty';
+          p.textContent = 'public/jumpscares 폴더에 사진을 넣으면 여기서 고를 수 있어요. 지금은 기본 사진이 나와요.';
+          gridEl.append(p);
+          return;
+        }
+        const tile = (id, name, src, paid, title, pic) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jump-picker__item';
+          btn.dataset.jumpId = id;
+          btn.setAttribute('aria-pressed', 'false');
+          if (title) btn.title = title;
+          const thumb = document.createElement('span');
+          thumb.className = 'jump-picker__thumb';
+          if (src) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            img.loading = 'lazy';
+            if (pic) {   // 작은 미리보기도 실제 연출과 같은 방식(fit·focus·zoom)으로
+              img.style.objectFit = pic.fit;
+              img.style.objectPosition = pic.focus;
+              img.style.transformOrigin = pic.focus;
+              if (pic.zoom > 1) img.style.transform = 'scale(' + pic.zoom + ')';
+            }
+            thumb.append(img);
+          } else {
+            thumb.textContent = '?';
+          }
+          const label = document.createElement('span');
+          label.className = 'jump-picker__name';
+          label.textContent = name;
+          if (paid) {
+            const chip = document.createElement('span');
+            chip.className = 'chip chip--red';
+            chip.textContent = '유료';
+            label.append(' ', chip);
+          }
+          btn.append(thumb, label);
+          btn.addEventListener('mousedown', (e) => e.preventDefault());   // 본문 커서를 잃지 않게
+          btn.addEventListener('click', () => chooseJump(id));
+          gridEl.append(btn);
+        };
+        tile('random', '무작위', null, false, '독자가 읽을 때마다 목록에서 하나를 골라요');
+        FX.JUMPSCARES.forEach((x) => tile(x.id, x.name, x.file, x.tier === 'paid', x.desc, x));
+      });
+      updateJumpPickers();
+    };
+
     // 리모컨 맨 위 "지금 문단: ○○" 표시
     const updateNow = () => {
+      updateJumpPickers();
       if (!remoteNow) return;
       const block = currentBlock();
       if (!block) remoteNow.textContent = '본문을 클릭해 주세요';
@@ -492,12 +589,20 @@
       }
       block.dataset.fx = fx.id;
       block.dataset.fxTier = fx.tier;
-      block.dataset.fxLabel = fx.name + ' · ' + (fx.tier === 'paid' ? '유료' : '무료');
+      // 점프스케어: 사진 목록이 있고 아직 안 골랐으면 "무작위"로 시작. 다른 연출로 바꾸면 사진 선택은 지움
+      if (fx.id === 'jump') {
+        if (!block.dataset.fxImg && FX.JUMPSCARES && FX.JUMPSCARES.length) block.dataset.fxImg = 'random';
+      } else {
+        delete block.dataset.fxImg;
+      }
+      block.dataset.fxLabel = fxLabel(block, fx);
       lastBlock = block;
       if (fx.sound && !FX.isSoundOn()) FX.enableSound();             // 이 클릭이 소리 허용 역할
       FX.preview(fx.id, block);
       updateCount();
-      say(`“${fx.name}”을 넣었어요. 독자가 이 문단까지 스크롤하면 재생돼요.`);
+      say(fx.id === 'jump'
+        ? `“${fx.name}”을 넣었어요. 아래 "점프스케어 사진"에서 사진을 고를 수 있어요.`
+        : `“${fx.name}”을 넣었어요. 독자가 이 문단까지 스크롤하면 재생돼요.`);
     };
 
     // 연출 버튼 목록 만들기. compact = 리모컨용(설명은 마우스를 올리면 보임)
@@ -573,11 +678,19 @@
         $('.fx-menu__hint', fxMenu).append(' 지금은 베타 기간이라 유료 연출도 무료로 쓸 수 있어요.');
       }
       document.addEventListener('horrorfx:sounds-loaded', () => { renderMenu(); renderRemote(); });
+      document.addEventListener('horrorfx:jumpscares-loaded', renderJumpPickers);
+      renderJumpPickers();
+
+      // 본문에서 커서를 옮기면 "지금 문단" 표시와 점프스케어 사진 칸을 바꿈
+      document.addEventListener('selectionchange', () => {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) { remember(); updateNow(); }
+      });
 
       const removeFx = () => {
         const block = currentBlock();
         if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
-        delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel;
+        delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel; delete block.dataset.fxImg;
         updateCount();
         say('연출을 뺐어요.');
       };
@@ -652,13 +765,6 @@
           .observe(editor);
       }
       window.addEventListener('resize', () => { if (!remote.hidden) place(); });
-
-      // 본문에서 커서를 옮기면 "지금 문단" 표시를 바꿈
-      document.addEventListener('selectionchange', () => {
-        if (remote.hidden) return;
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) { remember(); updateNow(); }
-      });
     }
 
     // Enter로 새 문단을 만들면 브라우저가 연출 속성까지 복사하므로 새 문단에서는 지움
@@ -670,7 +776,7 @@
       const block = currentBlock();
       const prev = block && block.previousElementSibling;
       if (block && prev && block.dataset.fx && prev.dataset.fx === block.dataset.fx) {
-        delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel;
+        delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel; delete block.dataset.fxImg;
         updateCount();
       }
     });

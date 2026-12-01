@@ -88,6 +88,11 @@ app.get('/api/sounds', (req, res) => {
   res.json({ sounds });
 });
 
+// 점프스케어 사진 목록: public/jumpscares/jumpscares.json 에 적은 사진 중 실제 파일이 있는 것만 알려 줌 (lib/jumpscares.js)
+app.get('/api/jumpscares', (req, res) => {
+  res.json({ jumpscares: require('./lib/jumpscares').list() });
+});
+
 // 예시: 앞으로 만들 라우트
 // (완료) /api/posts                      괴담 목록·보기·쓰기·수정·삭제 → routes/posts.js
 // app.post('/api/posts/:id/reactions', ...) 소름 / 덤덤

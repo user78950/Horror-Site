@@ -364,7 +364,7 @@
           postView.hidden = false;
           state.hidden = true;
 
-          if (window.HorrorFX) HorrorFX.loadCustomSounds().then(() => HorrorFX.initStory(article));
+          if (window.HorrorFX) HorrorFX.loadAssets().then(() => HorrorFX.initStory(article));
           setupReaction(post);
         })
         .catch((err) => fail(err.message));

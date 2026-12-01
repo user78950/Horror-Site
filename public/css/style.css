@@ -776,7 +776,12 @@ body.is-dim .story-text { color: #cfd6e0; }
 .fx-overlay--black { background: #000; animation: fx-black 1.4s ease forwards; }
 .fx-overlay--flash { background: #f4f4f5; animation: fx-flash 1s steps(1) forwards; }
 .fx-overlay--jump { background: #000; overflow: hidden; }
-.fx-overlay--jump img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.4) saturate(1.3); animation: fx-jump 0.9s ease forwards; }
+/* 고른 사진: 화면을 꽉 채우고, 잘리는 기준점(object-position)은 effects.js 가 사진마다 정함 */                 
+.fx-overlay--jump img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: contrast(1.4) saturate(1.3); animation: fx-jump 0.9s ease forwards; }
+/* 사진을 고르지 않은 예전 글: 지금까지처럼 사진 전체가 보이게 */
+.fx-overlay--jump.is-legacy img { object-fit: contain; }
+/* 고른 사진을 감싸는 틀: zoom 값만큼 focus 지점을 중심으로 확대 */
+.fx-jump-frame { width: 100%; height: 100%; }
 
 .story-end { text-align: center; font-family: var(--font-head); font-weight: 900; font-size: 32px; }
 
@@ -1145,3 +1150,29 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
   width: min(340px, calc(100vw - 32px));
 }
 .fx-remote.is-floating .fx-remote__list { max-height: 38vh; }
+
+/* ---------- 점프스케어 사진 고르기 (글쓰기 화면) ---------- */
+.jump-picker { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.jump-picker[hidden] { display: none; }
+.jump-picker__title { font-family: var(--font-head); font-weight: 700; font-size: 14px; }
+.jump-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.jump-picker__item {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 6px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--bg-raised);
+  text-align: left;
+}
+.jump-picker__item:hover, .jump-picker__item:focus-visible { border-color: var(--blood); }
+.jump-picker__item[aria-pressed="true"] { border-color: var(--blood); box-shadow: 0 0 0 1px var(--blood); }
+.jump-picker__thumb {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden;
+  background: var(--bg-abyss); color: var(--blood-text);
+  font-family: var(--font-head); font-weight: 900; font-size: 22px;
+}
+.jump-picker__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.jump-picker__name { font-size: 13px; font-weight: 600; }
+.jump-picker__empty { font-size: 13px; color: var(--text-muted); }
+.jump-picker--compact .jump-picker__grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
+.jump-picker--compact .jump-picker__name { font-size: 12px; }
+.jump-picker--compact .jump-picker__thumb { font-size: 16px; }

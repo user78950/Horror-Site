@@ -131,6 +131,10 @@
           </div>
           <p class="fx-menu__hint">커서가 있는 문단에 연출이 붙어요. 독자가 그 문단까지 스크롤하면 한 번 재생됩니다. 고르면 바로 미리보기가 나와요.</p>
           <div class="fx-menu__grid" id="fx-menu-grid"></div>
+          <div class="jump-picker" id="jump-picker" hidden>
+            <p class="jump-picker__title">점프스케어 사진</p>
+            <div class="jump-picker__grid"></div>
+          </div>
           <div class="fx-menu__foot">
             <button type="button" class="btn btn--ghost btn--sm" id="fx-remove">이 문단의 연출 빼기</button>
             <button type="button" class="btn btn--ghost btn--sm" id="fx-preview">이 문단 다시 미리보기</button>
@@ -203,6 +207,10 @@
             <button type="button" class="toggle fx-remote__tab" data-remote-filter="sound" aria-pressed="false">효과음</button>
           </div>
           <div class="fx-remote__list" id="fx-remote-list"></div>
+          <div class="jump-picker jump-picker--compact" id="remote-jump-picker" hidden>
+            <p class="jump-picker__title">점프스케어 사진</p>
+            <div class="jump-picker__grid"></div>
+          </div>
           <div class="fx-remote__foot">
             <button type="button" class="btn btn--ghost btn--sm" id="fx-remote-preview">다시 보기</button>
             <button type="button" class="btn btn--ghost btn--sm" id="fx-remote-remove">연출 빼기</button>

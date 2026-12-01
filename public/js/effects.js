@@ -33,8 +33,9 @@
      paidUnlocked: 결제 기능이 생기기 전까지는 true로 두고 모두에게 열어
                    "연출을 정말 쓰는지" 데이터를 모읍니다. 결제를 붙이면
                    서버에서 받은 값(구매 여부)으로 바꾸세요.
-     jumpImage:    점프스케어 이미지. 직접 만들었거나 상업적 이용이 허락된
-                   이미지로 꼭 바꿔 주세요. */
+     jumpImage:    사진을 고르지 않은 점프스케어(예전 글)에 쓰는 기본 이미지.
+                   글마다 고르는 사진은 public/jumpscares/ 폴더와
+                   jumpscares.json 에 추가해요 (README 참고). */
   const SETTINGS = {
     paidUnlocked: true,
     jumpImage: 'images/evidence-fingers.jpg'
@@ -76,6 +77,69 @@
       .then(() => { document.dispatchEvent(new CustomEvent('horrorfx:sounds-loaded')); });
     return soundsLoaded;
   }
+
+  /* ---------- 점프스케어 사진 (public/jumpscares/) ----------
+     서버의 /api/jumpscares 가 목록을 알려 줌. 서버 없이 열었을 때는 jumpscares.json 을 대신 씀.
+     문단의 data-fx-img 값: 사진 id 또는 "random". 없으면 예전처럼 SETTINGS.jumpImage */
+  const JUMPSCARES = [];
+  let jumpsLoaded = null;
+  function loadJumpscares() {
+    if (jumpsLoaded) return jumpsLoaded;
+    const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
+    jumpsLoaded = getJson('/api/jumpscares')
+      .catch(() => getJson('jumpscares/jumpscares.json').then((data) => ({
+        jumpscares: (data.jumpscares || []).filter((x) => x && x.id && x.file).map((x) => Object.assign({}, x, {
+          file: 'jumpscares/' + encodeURIComponent(x.file),
+          filePortrait: x.filePortrait ? 'jumpscares/' + encodeURIComponent(x.filePortrait) : null
+        }))
+      })))
+      .then((data) => {
+        (data.jumpscares || []).forEach((x) => {
+          if (!x || !x.id || !x.file || JUMPSCARES.some((j) => j.id === x.id)) return;
+          JUMPSCARES.push({
+            id: x.id,
+            name: x.name || x.id,
+            desc: x.desc || '',
+            file: x.file,
+            filePortrait: x.filePortrait || null,
+            focus: /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(x.focus || '') ? x.focus : '50% 50%',
+            fit: x.fit === 'contain' ? 'contain' : 'cover',
+            zoom: Number.isFinite(Number(x.zoom)) ? Math.min(3, Math.max(1, Number(x.zoom))) : 1,
+            tier: x.tier === 'free' ? 'free' : 'paid'
+          });
+        });
+      })
+      .catch(() => { /* 목록이 없어도 기본 사진으로 동작 */ })
+      .then(() => { document.dispatchEvent(new CustomEvent('horrorfx:jumpscares-loaded')); });
+    return jumpsLoaded;
+  }
+
+  // 효과음과 점프스케어 사진 목록을 함께 불러옴
+  const loadAssets = () => Promise.all([loadCustomSounds(), loadJumpscares()]);
+
+  // 무작위로 고를 수 있는 사진 (유료 잠금이 풀려 있지 않으면 무료만)
+  const usableJumps = () => JUMPSCARES.filter((x) => x.tier === 'free' || SETTINGS.paidUnlocked);
+
+  // 이 문단에서 쓸 사진. null = 예전 기본 사진. 무작위는 한 번 뽑으면 그 문단에서 계속 같은 사진
+  function pickJump(el) {
+    if (el && el._jumpPick !== undefined) return el._jumpPick;
+    const want = el && el.dataset.fxImg;
+    let pick = null;
+    if (want === 'random') {
+      const pool = usableJumps();
+      pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    } else if (want) {
+      pick = JUMPSCARES.find((x) => x.id === want) || null;
+    }
+    if (el) el._jumpPick = pick;
+    return pick;
+  }
+
+  const isPortrait = () => {
+    try { return window.matchMedia('(orientation: portrait)').matches; } catch (e) { return false; }
+  };
+  // 화면 방향에 맞는 사진 주소 (세로 화면인데 세로용 사진이 없으면 가로용)
+  const jumpSrc = (pick) => (isPortrait() && pick.filePortrait) ? pick.filePortrait : pick.file;
 
   // 파일을 한 번 받아 디코딩해 두고 재사용
   const buffers = {};
@@ -238,15 +302,32 @@
   /* =========================================================
      화면 전체를 덮는 연출 (정적, 깜빡임, 점프스케어)
      ========================================================= */
-  function overlay(kind, ms) {
+  function overlay(kind, ms, block) {
     const el = document.createElement('div');
     el.className = 'fx-overlay fx-overlay--' + kind;
     el.setAttribute('aria-hidden', 'true');
     if (kind === 'jump') {
       const img = document.createElement('img');
-      img.src = SETTINGS.jumpImage;
       img.alt = '';
-      el.append(img);
+      const pick = pickJump(block);
+      if (pick) {
+        // fit: cover = 꽉 채움(잘릴 때 focus가 남음), contain = 사진 전체
+        // zoom: 바깥 틀(frame)을 focus 지점 중심으로 확대 → 비율이 화면과 같아 잘리지 않는 사진도 원하는 곳을 크게
+        img.src = jumpSrc(pick);
+        img.style.objectFit = pick.fit;
+        img.style.objectPosition = pick.focus;
+        img.style.transformOrigin = pick.focus;
+        const frame = document.createElement('div');
+        frame.className = 'fx-jump-frame';
+        frame.style.transformOrigin = pick.focus;
+        if (pick.zoom > 1) frame.style.transform = 'scale(' + pick.zoom + ')';
+        frame.append(img);
+        el.append(frame);
+      } else {
+        img.src = SETTINGS.jumpImage;      // 사진을 고르지 않은 예전 글: 지금까지와 똑같이
+        el.classList.add('is-legacy');
+        el.append(img);
+      }
     }
     document.body.append(el);
     setTimeout(() => el.remove(), ms);
@@ -297,7 +378,7 @@
         break;
       case 'jump':
         playSound('scream');
-        overlay('jump', 950);
+        overlay('jump', 950, el);
         break;
       default: {
         const fx = byId(id);
@@ -314,6 +395,7 @@
       void el.offsetWidth;          // 애니메이션을 처음부터 다시 시작시키는 트릭
       clearTimeout(el._fxTimer);
       el._fxTimer = setTimeout(() => el.classList.remove('fx-play'), 5500);
+      delete el._jumpPick;          // 에디터에서 사진을 바꿨을 수 있으니 매번 새로 고름
     }
     play(id, el);
   }
@@ -337,6 +419,12 @@
 
     root.classList.add('fx-story');
     document.body.classList.toggle('fx-on', fxOn);
+
+    // 점프스케어 사진을 미리 받아 둠 (0.95초 연출 동안 사진이 늦게 뜨지 않게)
+    blocks.filter((b) => b.dataset.fx === 'jump').forEach((b) => {
+      const pick = pickJump(b);
+      [pick ? pick.file : SETTINGS.jumpImage, pick && pick.filePortrait].filter(Boolean).forEach((src) => { new Image().src = src; });
+    });
 
     // 1) 새로고침하면 항상 글 처음부터 시작
     //    (브라우저가 이전 스크롤 위치로 돌아가면 소리 안내를 못 보고 연출을 놓치기 때문)
@@ -447,6 +535,9 @@
     disableSound,
     isSoundOn: () => soundOn,
     loadCustomSounds,
+    JUMPSCARES,
+    loadJumpscares,
+    loadAssets,
     isFxOn: () => fxOn,
     play,
     preview,
@@ -456,8 +547,8 @@
   };
 
   // 본문(#article)에 연출이 있으면 자동으로 시작 (post.html 은 posts.js 가 글을 불러온 뒤 시작)
-  // 직접 넣은 효과음 목록을 먼저 불러온 뒤 시작 (본문에 "snd-..." 연출이 있을 수 있으므로)
+  // 직접 넣은 효과음·점프스케어 사진 목록을 먼저 불러온 뒤 시작 (본문에 "snd-..." 연출이나 사진 선택이 있을 수 있으므로)
   document.addEventListener('DOMContentLoaded', () => {
-    loadCustomSounds().then(() => initStory(document.getElementById('article')));
+    loadAssets().then(() => initStory(document.getElementById('article')));
   });
 })();
