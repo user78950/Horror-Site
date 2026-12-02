@@ -26,7 +26,8 @@
     { id: 'scream',   name: '효과음 · 비명',   tier: 'paid', sound: true,  desc: '짧고 날카로운 비명' },
     { id: 'flash',    name: '화면 깜빡임',     tier: 'paid', sound: false, desc: '1초에 2번, 밝기 제한' },
     { id: 'jump',     name: '점프스케어',      tier: 'paid', sound: true,  desc: '이미지와 비명이 갑자기 덮침' },
-    { id: 'type',     name: '타이핑',          tier: 'paid', sound: false, desc: 'AI가 말하듯 한 글자씩 써짐' }
+    { id: 'type',     name: '타이핑',          tier: 'paid', sound: false, desc: 'AI가 말하듯 한 글자씩 써짐' },
+    { id: 'whisper',  name: '목소리 · 속삭임', tier: 'free', sound: true,  desc: '낮은 목소리가 문장을 읽어 줌 (짧은 문장 추천)' }
   ];
 
   /* ---------- 설정 ----------
@@ -300,6 +301,53 @@
   }
 
   /* =========================================================
+     목소리 (속삭임) — 브라우저에 들어 있는 음성 기능(speechSynthesis)
+     글쓴이가 "속삭임"을 붙인 문단을 낮고 느린 목소리로 읽어 줌.
+     posts.js 의 "소리 내어 읽기"도 이 문단은 같은 목소리로 읽음.
+     ========================================================= */
+  const synth = window.speechSynthesis || null;
+  const WHISPER_VOICE = { rate: 0.75, pitch: 0.4, volume: 1 };
+  const WHISPER_MAX = 200;        // 너무 길면 브라우저가 중간에 끊을 수 있어서 앞부분만
+  let whisperEl = null;           // 지금 속삭임 연출이 읽고 있는 문단
+
+  if (synth) { try { synth.getVoices(); } catch (e) { /* 목소리 목록 미리 불러오기 */ } }
+  const koreanVoice = () => {
+    try { return synth.getVoices().find((v) => /^ko/i.test(v.lang)) || null; } catch (e) { return null; }
+  };
+
+  function stopWhisper() {
+    if (!whisperEl) return;
+    whisperEl.classList.remove('fx-whispering');
+    whisperEl = null;
+    if (synth) synth.cancel();
+  }
+
+  function whisper(el) {
+    if (!el || !synth || !window.SpeechSynthesisUtterance || !soundOn || !fxOn) return;
+    // "소리 내어 읽기"가 이미 읽고 있으면 끼어들지 않음 (그쪽이 이 문단을 속삭임 목소리로 읽어 줌)
+    if ((synth.speaking || synth.pending) && !whisperEl) return;
+    stopWhisper();
+    const text = (el.dataset.fxText || el.textContent).replace(/\s+/g, ' ').trim().slice(0, WHISPER_MAX);
+    if (!text) return;
+    if (ctx) noise(1.1, 0.05, 0, 'bandpass', 900);   // 숨소리 같은 잡음을 살짝 깔아 줌
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    const voice = koreanVoice();
+    if (voice) u.voice = voice;
+    u.rate = WHISPER_VOICE.rate;
+    u.pitch = WHISPER_VOICE.pitch;
+    u.volume = WHISPER_VOICE.volume;
+    const done = () => { if (whisperEl === el) { el.classList.remove('fx-whispering'); whisperEl = null; } };
+    u.onend = done;
+    u.onerror = done;
+    whisperEl = el;
+    el.classList.add('fx-whispering');
+    synth.speak(u);
+  }
+  // 다른 페이지로 나가면 목소리도 멈춤
+  window.addEventListener('pagehide', stopWhisper);
+
+  /* =========================================================
      화면 전체를 덮는 연출 (정적, 깜빡임, 점프스케어)
      ========================================================= */
   function overlay(kind, ms, block) {
@@ -380,6 +428,9 @@
         playSound('scream');
         overlay('jump', 950, el);
         break;
+      case 'whisper':
+        whisper(el);
+        break;
       default: {
         const fx = byId(id);
         if (fx && fx.file) playFile(fx);   // 직접 넣은 효과음 파일
@@ -404,7 +455,7 @@
     fxOn = on;
     store.set('fx-on', on ? '1' : '0');
     document.body.classList.toggle('fx-on', on);
-    if (!on) stopDrone();
+    if (!on) { stopDrone(); stopWhisper(); }
   }
 
   /* =========================================================
@@ -514,6 +565,7 @@
         blocks.forEach((b) => io.unobserve(b));
         units.forEach(({ block, unit }) => { block.classList.remove('fx-play'); unit.classList.remove('is-played'); });
         stopDrone();
+        stopWhisper();
         window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
         showGate();
         // 맨 위에 도착한 뒤에 다시 지켜봐야, 지금 보이는 마지막 연출이 곧바로 재생되지 않음
@@ -543,7 +595,9 @@
     preview,
     initStory,
     startDrone,
-    stopDrone
+    stopDrone,
+    WHISPER_VOICE,
+    stopWhisper
   };
 
   // 본문(#article)에 연출이 있으면 자동으로 시작 (post.html 은 posts.js 가 글을 불러온 뒤 시작)

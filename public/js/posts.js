@@ -424,8 +424,10 @@
           u.lang = 'ko-KR';
           const voice = pickVoice();
           if (voice) u.voice = voice;
-          u.rate = 0.9;    // 조금 느리게
-          u.pitch = 0.8;   // 조금 낮게 → 괴담 분위기
+          // 글쓴이가 "목소리 · 속삭임" 연출을 붙인 문단은 연출과 같은 속삭임 목소리로
+          const wv = item.el && item.el.dataset.fx === 'whisper' && window.HorrorFX && HorrorFX.WHISPER_VOICE;
+          u.rate = wv ? wv.rate : 0.9;     // 조금 느리게
+          u.pitch = wv ? wv.pitch : 0.8;   // 조금 낮게 → 괴담 분위기
           u.onend = () => { if (my !== session) return; index++; speakNext(my); };
           u.onerror = () => { if (my === session) stop(); };
           mark(item.el);
@@ -440,7 +442,8 @@
             synth.resume();
             status = 'playing';
           } else {
-            synth.cancel();   // 다른 탭 등에서 남아 있던 읽기 정리
+            if (window.HorrorFX && HorrorFX.stopWhisper) HorrorFX.stopWhisper();   // 속삭임 연출이 읽던 중이면 멈춤
+            synth.cancel();   // 남아 있던 읽기 정리
             status = 'playing';
             index = 0;
             speakNext(++session);

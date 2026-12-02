@@ -832,6 +832,14 @@ body.is-dim .story-text { color: #cfd6e0; }
 
 /* 타이핑 연출: 바로 보이고 글자만 한 자씩 */
 .fx-on [data-fx="type"].fx-play { animation: none; }
+/* 목소리 · 속삭임: 천천히 떠오르고, 읽는 동안 글자가 붉게 숨 쉬듯 번짐 */
+.fx-on [data-fx="whisper"].fx-play { animation: fx-fade 1.2s ease both; }
+.fx-whispering { animation: fx-whisper-glow 1.6s ease-in-out infinite; }
+@keyframes fx-whisper-glow {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50% { text-shadow: 0 0 10px rgba(255, 42, 75, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .fx-whispering { animation: none; text-shadow: 0 0 8px rgba(255, 42, 75, 0.45); } }
 @keyframes fx-caret { 50% { opacity: 0; } }
 .fx-typing::after { content: '▍'; margin-left: 2px; animation: fx-caret 0.8s steps(1) infinite; }
 
