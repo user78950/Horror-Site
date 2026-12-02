@@ -815,7 +815,7 @@ body.is-dim .story-text { color: #cfd6e0; }
 .editor-body.is-picking > * { cursor: pointer; border-radius: var(--r-sm); -webkit-tap-highlight-color: transparent; }
 .editor-body.is-picking .fx-target { outline: 2px dashed var(--blood); outline-offset: 4px; background: var(--blood-soft); }
 .editor-body.is-picking::after {
-  content: '연출 고르기 모드 · 문단을 눌러 골라 주세요';
+  content: '연출 고르기 모드 · 문단을 누르고 연출을 고르면, 바로 다시 글을 쓸 수 있어요';
   order: -1;
   font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
   color: var(--blood-text); background: var(--blood-soft);

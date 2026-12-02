@@ -627,9 +627,10 @@
         FX.preview(fx.id, block);
       }
       updateCount();
-      say(fx.id === 'jump'
+      const backToWriting = finishPick() ? ' 본문을 누르면 바로 이어 쓸 수 있어요.' : '';
+      say((fx.id === 'jump'
         ? `“${fx.name}”을 넣었어요. 아래 "점프스케어 사진"에서 사진을 고를 수 있어요.`
-        : `“${fx.name}”을 넣었어요. 독자가 이 문단까지 스크롤하면 재생돼요.`);
+        : `“${fx.name}”을 넣었어요. 독자가 이 문단까지 스크롤하면 재생돼요.`) + backToWriting);
     };
 
     // 연출 버튼 목록 만들기. compact = 리모컨용(설명은 마우스를 올리면 보임)
@@ -682,7 +683,7 @@
       fxMenu.hidden = sameAndOpen;
       if (menuBtn) menuBtn.setAttribute('aria-expanded', String(!fxMenu.hidden && mode === 'all'));
       if (soundBtn) soundBtn.setAttribute('aria-expanded', String(!fxMenu.hidden && mode === 'sound'));
-      syncPick();
+      armPick();
       if (fxMenu.hidden) return;
       if (!FX) {
         if (grid) grid.textContent = '';
@@ -694,49 +695,56 @@
     };
 
     /* ---------- 휴대폰: 연출 고르기 모드 ----------
-       휴대폰에서는 본문을 누르면 글쓰기 칸이 되어 키보드가 올라옴.
-       그래서 연출 메뉴(위 메뉴 또는 리모컨)가 열려 있는 동안에는 본문을 잠깐 "읽기 전용"으로 바꾸고,
-       문단을 누르면 키보드 없이 그 문단만 골라지게 함. 메뉴를 닫으면 다시 글을 쓸 수 있음.
+       휴대폰에서는 본문을 누르면 키보드가 올라옴.
+       연출 메뉴(위 메뉴 또는 리모컨)를 열면 본문에 inputmode="none"을 붙여서,
+       문단을 눌러도 "커서만 옮기고 키보드는 안 띄우게" 함.
+       본문은 계속 글쓰기 칸 그대로라서(읽기 전용으로 바꾸지 않음) 글쓰기가 막힐 일이 없음.
+       연출을 하나 넣거나 빼면 바로 고르기 모드가 끝나서, 본문을 누르면 키보드가 올라오고 이어 쓸 수 있음.
        컴퓨터(마우스)에서는 지금까지와 똑같이 동작함. */
     const remoteBody = $('#fx-remote-body');
     const touchUI = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
     let picking = false;
+    let pickDone = false;     // 이번에 메뉴를 연 뒤 연출을 이미 넣었으면 true → 고르기 모드 끝
     const markTarget = (block) => {
       $$('.fx-target', editor).forEach((b) => b.classList.remove('fx-target'));
       if (block) block.classList.add('fx-target');
     };
+    function setPicking(on) {
+      if (on === picking) return;
+      picking = on;
+      editor.classList.toggle('is-picking', on);
+      if (on) {
+        remember();                                   // 지금 문단 기억
+        editor.setAttribute('inputmode', 'none');     // 눌러도 키보드가 안 뜸 (글쓰기 칸은 그대로)
+        editor.blur();                                // 올라와 있던 키보드 내리기
+        markTarget(lastBlock && editor.contains(lastBlock) ? lastBlock : null);
+      } else {
+        editor.removeAttribute('inputmode');          // 다시 누르면 키보드가 뜨게
+        editor.blur();                                // 다음에 본문을 누를 때 키보드가 새로 올라오도록
+        markTarget(null);
+      }
+    }
     function syncPick() {
       const menuOpen = fxMenu && !fxMenu.hidden;
       const remoteOpen = remote && !remote.hidden && remoteBody && !remoteBody.hidden;
-      const want = touchUI() && !!(menuOpen || remoteOpen);
-      if (want === picking) return;
-      picking = want;
-      editor.classList.toggle('is-picking', picking);
-      if (picking) {
-        remember();                                   // 키보드를 내리기 전에 지금 문단을 기억
-        editor.blur();                                // 키보드 내리기
-        editor.contentEditable = 'false';
-        const sel = window.getSelection();
-        if (sel) sel.removeAllRanges();               // 예전 커서 위치 대신 새로 누른 문단을 쓰도록
-        markTarget(lastBlock && editor.contains(lastBlock) ? lastBlock : null);
-        say('문단을 톡 누르면 키보드 없이 골라져요. 글을 이어 쓰려면 연출 메뉴를 닫아 주세요.');
-      } else {
-        editor.contentEditable = 'true';
-        markTarget(null);
-      }
-      updateNow();
+      if (!menuOpen && !remoteOpen) pickDone = false;
+      setPicking(touchUI() && !!(menuOpen || remoteOpen) && !pickDone);
     }
-    editor.addEventListener('click', (e) => {
+    // 메뉴나 리모컨을 새로 열 때 고르기 모드를 다시 시작
+    const armPick = () => { pickDone = false; syncPick(); };
+    // 연출을 넣거나 뺀 뒤: 고르기 모드를 끝내서 바로 글을 이어 쓸 수 있게. 고르기 모드였으면 true
+    const finishPick = () => {
+      if (!picking) return false;
+      pickDone = true;
+      setPicking(false);
+      return true;
+    };
+    // 고르기 모드에서 문단을 누르면 그 문단을 표시
+    editor.addEventListener('click', () => {
       if (!picking) return;
-      let node = e.target;
-      while (node && node.parentNode !== editor) node = node.parentNode;
-      if (!node || node.nodeType !== 1 || node.tagName === 'HR') return;
-      const sel = window.getSelection();
-      if (sel) sel.removeAllRanges();
-      lastBlock = node;
-      markTarget(node);
+      remember();
+      markTarget(lastBlock && editor.contains(lastBlock) ? lastBlock : null);
       updateNow();
-      say(node.dataset.fx ? '이 문단의 연출을 바꾸거나 뺄 수 있어요.' : '이 문단에 넣을 연출을 골라 주세요.');
     });
 
     if (menuBtn) menuBtn.addEventListener('click', () => openMenu('all'));
@@ -766,7 +774,7 @@
         if (!block || !block.dataset.fx) { say('연출이 붙은 문단을 먼저 클릭해 주세요.'); return; }
         delete block.dataset.fx; delete block.dataset.fxTier; delete block.dataset.fxLabel; delete block.dataset.fxImg;
         updateCount();
-        say('연출을 뺐어요.');
+        say('연출을 뺐어요.' + (finishPick() ? ' 본문을 누르면 바로 이어 쓸 수 있어요.' : ''));
       };
       const previewFx = () => {
         const block = currentBlock();
@@ -809,7 +817,7 @@
       const setOpen = (open) => {
         toggle.setAttribute('aria-expanded', String(open));
         body.hidden = !open;
-        syncPick();
+        armPick();
       };
       toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 
