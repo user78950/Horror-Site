@@ -464,7 +464,7 @@
       if (remoteMsg) remoteMsg.textContent = text;
     };
 
-    const isSound = (fx) => fx.id === 'knock' || fx.id === 'scream' || fx.id.startsWith('snd-');
+    const isSound = (fx) => fx.id === 'knock' || fx.id === 'scream' || fx.id === 'whisper' || fx.id.startsWith('snd-');
 
     /* ---------- 연출 미리보기 켜기·끄기 ----------
        끄면 연출이나 점프스케어 사진을 골라도 미리보기가 뜨지 않아요.
@@ -682,6 +682,7 @@
       fxMenu.hidden = sameAndOpen;
       if (menuBtn) menuBtn.setAttribute('aria-expanded', String(!fxMenu.hidden && mode === 'all'));
       if (soundBtn) soundBtn.setAttribute('aria-expanded', String(!fxMenu.hidden && mode === 'sound'));
+      syncPick();
       if (fxMenu.hidden) return;
       if (!FX) {
         if (grid) grid.textContent = '';
@@ -691,6 +692,52 @@
       renderMenu();
       say(currentBlock() ? '' : '본문에서 연출을 넣을 문단을 먼저 클릭한 뒤 골라 주세요.');
     };
+
+    /* ---------- 휴대폰: 연출 고르기 모드 ----------
+       휴대폰에서는 본문을 누르면 글쓰기 칸이 되어 키보드가 올라옴.
+       그래서 연출 메뉴(위 메뉴 또는 리모컨)가 열려 있는 동안에는 본문을 잠깐 "읽기 전용"으로 바꾸고,
+       문단을 누르면 키보드 없이 그 문단만 골라지게 함. 메뉴를 닫으면 다시 글을 쓸 수 있음.
+       컴퓨터(마우스)에서는 지금까지와 똑같이 동작함. */
+    const remoteBody = $('#fx-remote-body');
+    const touchUI = () => { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+    let picking = false;
+    const markTarget = (block) => {
+      $$('.fx-target', editor).forEach((b) => b.classList.remove('fx-target'));
+      if (block) block.classList.add('fx-target');
+    };
+    function syncPick() {
+      const menuOpen = fxMenu && !fxMenu.hidden;
+      const remoteOpen = remote && !remote.hidden && remoteBody && !remoteBody.hidden;
+      const want = touchUI() && !!(menuOpen || remoteOpen);
+      if (want === picking) return;
+      picking = want;
+      editor.classList.toggle('is-picking', picking);
+      if (picking) {
+        remember();                                   // 키보드를 내리기 전에 지금 문단을 기억
+        editor.blur();                                // 키보드 내리기
+        editor.contentEditable = 'false';
+        const sel = window.getSelection();
+        if (sel) sel.removeAllRanges();               // 예전 커서 위치 대신 새로 누른 문단을 쓰도록
+        markTarget(lastBlock && editor.contains(lastBlock) ? lastBlock : null);
+        say('문단을 톡 누르면 키보드 없이 골라져요. 글을 이어 쓰려면 연출 메뉴를 닫아 주세요.');
+      } else {
+        editor.contentEditable = 'true';
+        markTarget(null);
+      }
+      updateNow();
+    }
+    editor.addEventListener('click', (e) => {
+      if (!picking) return;
+      let node = e.target;
+      while (node && node.parentNode !== editor) node = node.parentNode;
+      if (!node || node.nodeType !== 1 || node.tagName === 'HR') return;
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      lastBlock = node;
+      markTarget(node);
+      updateNow();
+      say(node.dataset.fx ? '이 문단의 연출을 바꾸거나 뺄 수 있어요.' : '이 문단에 넣을 연출을 골라 주세요.');
+    });
 
     if (menuBtn) menuBtn.addEventListener('click', () => openMenu('all'));
     if (soundBtn) soundBtn.addEventListener('click', () => openMenu('sound'));
@@ -762,6 +809,7 @@
       const setOpen = (open) => {
         toggle.setAttribute('aria-expanded', String(open));
         body.hidden = !open;
+        syncPick();
       };
       toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 
@@ -781,6 +829,7 @@
       const refresh = () => {
         remote.hidden = barVisible || !editorVisible;
         if (!remote.hidden) { place(); updateNow(); }
+        syncPick();
       };
 
       if ('IntersectionObserver' in window && formatBar) {
