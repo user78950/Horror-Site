@@ -1171,6 +1171,13 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
   width: min(340px, calc(100vw - 32px));
 }
 .fx-remote.is-floating .fx-remote__list { max-height: 38vh; }
+/* 점프스케어 사진 등으로 내용이 길어져도 리모컨 전체는 화면 안에 머물고(맨 위 접기 버튼이 항상 보이게),
+   내용(body)만 안에서 스크롤. dvh = 휴대폰 주소창을 뺀 실제 화면 높이 (모르는 브라우저는 vh 사용) */
+.fx-remote.is-floating { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+.fx-remote.is-floating .fx-remote__head { flex-shrink: 0; }
+.fx-remote.is-floating .fx-remote__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* 안쪽이 통째로 스크롤되니, 연출 목록이 따로 또 스크롤되지 않게 (스크롤 두 겹 방지) */
+.fx-remote.is-floating .fx-remote__list { max-height: none; overflow: visible; }
 
 /* ---------- 점프스케어 사진 고르기 (글쓰기 화면) ---------- */
 .jump-picker { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
