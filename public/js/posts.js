@@ -334,6 +334,8 @@
 
           // 본문은 서버에서 허용한 태그만 남긴 HTML이라 그대로 넣음
           article.innerHTML = post.content;
+          // 연출 엔진이 글자를 바꾸기 전에(타자 효과 등) 읽을 문장을 먼저 모아 둠
+          setupTTS(post.title, article);
 
           // 칠흑 모드 글: 검은 바탕에 제목·글·사진만. 독자는 버튼으로 끌 수 있음
           if (post.display === 'void') {
@@ -368,6 +370,90 @@
           setupReaction(post);
         })
         .catch((err) => fail(err.message));
+
+      // 소리 내어 읽기(TTS): 브라우저에 들어 있는 음성 기능(speechSynthesis)을 씀. 서버·비용 없음
+      function setupTTS(title, root) {
+        const synth = window.speechSynthesis;
+        const playBtn = $('#tts-play');
+        const stopBtn = $('#tts-stop');
+        if (!synth || !window.SpeechSynthesisUtterance || !playBtn) return;   // 지원 안 하는 브라우저는 버튼 숨김 유지
+
+        // 읽을 문단 모으기 (바깥 블록 안에 든 블록은 중복이라 건너뜀)
+        const SEL = 'p, h1, h2, h3, h4, h5, h6, blockquote, li, figcaption, pre';
+        const items = [{ el: null, text: title }];
+        $$(SEL, root).forEach((b) => {
+          const outer = b.parentElement && b.parentElement.closest(SEL);
+          if (outer && root.contains(outer)) return;
+          const text = b.textContent.replace(/\s+/g, ' ').trim();
+          if (text) items.push({ el: b, text });
+        });
+        if (items.length < 2) return;   // 본문 글자가 없으면(사진만 있는 글) 버튼을 안 보여 줌
+
+        let status = 'idle';   // idle | playing | paused
+        let index = 0;
+        let session = 0;       // 정지 후 늦게 도착한 '끝남' 신호를 무시하려고 씀
+
+        const pickVoice = () => synth.getVoices().find((v) => /^ko/i.test(v.lang)) || null;
+
+        const mark = (el) => {
+          $$('.tts-reading', root).forEach((x) => x.classList.remove('tts-reading'));
+          if (el) el.classList.add('tts-reading');
+        };
+
+        const paint = () => {
+          playBtn.textContent = status === 'playing' ? '일시정지' : status === 'paused' ? '이어 듣기' : '소리 내어 읽기';
+          playBtn.setAttribute('aria-pressed', String(status === 'playing'));
+          stopBtn.hidden = status === 'idle';
+        };
+
+        const stop = () => {
+          session++;
+          synth.cancel();
+          status = 'idle';
+          index = 0;
+          mark(null);
+          paint();
+        };
+
+        // 한 문단씩 차례로 읽음 (긴 글을 한 번에 넣으면 크롬에서 중간에 끊기는 문제가 있어서)
+        const speakNext = (my) => {
+          if (my !== session) return;
+          if (index >= items.length) { stop(); return; }
+          const item = items[index];
+          const u = new SpeechSynthesisUtterance(item.text);
+          u.lang = 'ko-KR';
+          const voice = pickVoice();
+          if (voice) u.voice = voice;
+          u.rate = 0.9;    // 조금 느리게
+          u.pitch = 0.8;   // 조금 낮게 → 괴담 분위기
+          u.onend = () => { if (my !== session) return; index++; speakNext(my); };
+          u.onerror = () => { if (my === session) stop(); };
+          mark(item.el);
+          synth.speak(u);
+        };
+
+        playBtn.addEventListener('click', () => {
+          if (status === 'playing') {
+            synth.pause();
+            status = 'paused';
+          } else if (status === 'paused') {
+            synth.resume();
+            status = 'playing';
+          } else {
+            synth.cancel();   // 다른 탭 등에서 남아 있던 읽기 정리
+            status = 'playing';
+            index = 0;
+            speakNext(++session);
+          }
+          paint();
+        });
+        stopBtn.addEventListener('click', stop);
+        // 다른 페이지로 나가면 읽기도 멈춤
+        window.addEventListener('pagehide', () => { session++; synth.cancel(); });
+
+        playBtn.hidden = false;
+        paint();
+      }
 
       // 소름·덤덤
       function setupReaction(post) {

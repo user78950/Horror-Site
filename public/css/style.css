@@ -442,6 +442,8 @@ body.is-dim .article { background: #08080a; border-color: rgba(255, 42, 75, 0.25
 
 .reader-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .reader-toolbar .push { margin-left: auto; }
+/* 소리 내어 읽기(TTS): 지금 읽고 있는 문단 표시 */
+.tts-reading { background: var(--blood-soft); box-shadow: -3px 0 0 var(--blood); border-radius: var(--r-sm); transition: background 0.2s; }
 .size-control { display: flex; align-items: center; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--bg-raised); }
 .size-control button { width: 44px; height: 40px; border: 0; background: transparent; }
 .size-control output { min-width: 44px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
