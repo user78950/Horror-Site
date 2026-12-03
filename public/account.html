@@ -46,7 +46,19 @@
         <li>이메일 인증: <span id="account-verified"></span></li>
       </ul>
       <a href="profile.html" class="btn btn--ghost btn--sm" style="align-self: flex-start">내 프로필과 쓴 글 보기</a>
-      <p class="muted" style="font-size: 13px">닉네임 변경은 준비 중이에요. 바꾸고 싶다면 개인정보 처리방침의 보호책임자 이메일로 알려 주세요.</p>
+    </section>
+
+    <section class="panel" id="nickname-panel" aria-labelledby="nickname-title">
+      <h2 class="panel__title" id="nickname-title">닉네임 바꾸기</h2>
+      <p style="color: var(--text-soft)">바꾸면 예전에 쓴 글과 댓글에도 새 닉네임이 보여요. 닉네임은 <strong>7일에 한 번</strong>만 바꿀 수 있어요.</p>
+      <form id="nickname-form" class="auth-form" novalidate>
+        <div class="field-group">
+          <label for="nickname-input" class="field-label">새 닉네임 (2~12자, 한글·영문·숫자·밑줄)</label>
+          <input id="nickname-input" class="text-input" maxlength="12" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn--primary" id="nickname-submit" style="align-self: flex-start">닉네임 바꾸기</button>
+      </form>
+      <p class="auth-msg" id="nickname-msg" role="status"></p>
     </section>
 
     <section class="panel panel--red" id="delete-account" aria-labelledby="delete-title">

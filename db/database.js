@@ -65,6 +65,8 @@ const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.na
 if (!userColumns.includes('firebase_uid')) db.exec('ALTER TABLE users ADD COLUMN firebase_uid TEXT');
 if (!userColumns.includes('email_verified')) db.exec('ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase ON users (firebase_uid)');
+// 닉네임을 마지막으로 바꾼 때 (7일에 한 번만 바꿀 수 있게). 한 번도 안 바꿨으면 비어 있음
+if (!userColumns.includes('nickname_changed_at')) db.exec('ALTER TABLE users ADD COLUMN nickname_changed_at TEXT');
 
 // Firebase로 바꾸기 전에 만든 계정의 비밀번호 해시는 더 이상 쓰지 않으므로 지움
 // (처리방침: 사이트는 비밀번호를 보관하지 않음)

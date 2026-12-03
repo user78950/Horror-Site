@@ -4,6 +4,8 @@
 //   POST /api/auth/firebase   { idToken, nickname? }  Firebase가 확인한 사람을 우리 사이트에 로그인
 //   POST /api/auth/logout     로그아웃
 //   GET  /api/auth/me         지금 로그인한 사람 (없으면 null)
+//   GET  /api/auth/me/nickname    다음에 닉네임을 바꿀 수 있는 때
+//   PATCH /api/auth/me/nickname   { nickname }  닉네임 바꾸기 (7일에 한 번)
 //   DELETE /api/auth/me       회원 탈퇴 { idToken } — 방금(5분 안에) 다시 로그인해서 받은 증명서가 필요
 //
 // 비밀번호 확인, 구글 로그인, 비밀번호 찾기 메일, 이메일 인증 메일은 Firebase가 처리합니다.
@@ -86,6 +88,52 @@ router.post('/firebase', async (req, res) => {
   auth.endSession(req, res);
   auth.startSession(res, row.id);
   res.json({ user: auth.toPublicUser({ ...row, email, email_verified: verified ? 1 : 0 }) });
+});
+
+// 닉네임 바꾸기: 7일에 한 번만 (계속 바꿔 가며 다른 사람인 척하는 것을 막으려고)
+const NICKNAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+const nextNicknameChange = (changedAt) => {
+  const t = changedAt ? Date.parse(changedAt) : NaN;
+  return Number.isNaN(t) ? null : new Date(t + NICKNAME_COOLDOWN_MS).toISOString();
+};
+
+// 언제 다시 바꿀 수 있는지 (내 계정 화면에서 안내용)
+router.get('/me/nickname', auth.requireAuth, (req, res) => {
+  const me = db.prepare('SELECT nickname_changed_at FROM users WHERE id = ?').get(req.user.id);
+  const nextAt = nextNicknameChange(me && me.nickname_changed_at);
+  res.json({ nickname: req.user.nickname, nextChangeAt: nextAt && nextAt > new Date().toISOString() ? nextAt : null });
+});
+
+router.patch('/me/nickname', auth.requireAuth, (req, res) => {
+  const { error, value: nickname } = auth.checkNickname(req.body && req.body.nickname);
+  if (error) return res.status(400).json({ error });
+  if (nickname === req.user.nickname) return res.status(400).json({ error: '지금 쓰는 닉네임과 같아요.' });
+
+  const me = db.prepare('SELECT nickname_changed_at FROM users WHERE id = ?').get(req.user.id);
+  const nextAt = nextNicknameChange(me && me.nickname_changed_at);
+  const now = new Date().toISOString();
+  if (nextAt && nextAt > now) {
+    return res.status(429).json({ error: '닉네임은 7일에 한 번만 바꿀 수 있어요.', nextChangeAt: nextAt });
+  }
+  if (db.prepare('SELECT 1 FROM users WHERE nickname = ? AND id != ?').get(nickname, req.user.id)) {
+    return res.status(409).json({ error: '이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해 주세요.' });
+  }
+
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE users SET nickname = ?, nickname_changed_at = ? WHERE id = ?').run(nickname, now, req.user.id);
+    // 글을 쓸 때 같이 저장해 둔 예전 닉네임도 바꿈 (예전 닉네임이 DB에 남지 않게)
+    db.prepare('UPDATE posts SET author = ? WHERE user_id = ?').run(nickname, req.user.id);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    // 같은 순간에 다른 사람이 같은 닉네임을 가져간 경우 (UNIQUE 규칙에 걸림)
+    if (/UNIQUE/i.test(String(err && err.message))) {
+      return res.status(409).json({ error: '이미 쓰고 있는 닉네임이에요. 다른 닉네임을 정해 주세요.' });
+    }
+    return res.status(500).json({ error: '닉네임을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.' });
+  }
+  res.json({ nickname, nextChangeAt: nextNicknameChange(now) });
 });
 
 // 회원 탈퇴: 회원 정보와 쓴 글·임시 저장 글·댓글·반응·영화 점수·신고 기록을 모두 지움

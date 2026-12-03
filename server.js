@@ -93,6 +93,11 @@ app.get('/api/jumpscares', (req, res) => {
   res.json({ jumpscares: require('./lib/jumpscares').list() });
 });
 
+// 없는 API 주소: HTML 404 대신 이유를 JSON으로 알려 줌 (화면에 "문제가 생겼어요"만 뜨지 않게)
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: '없는 기능이에요. 서버를 껐다 켜면 새로 추가된 기능이 적용돼요.' });
+});
+
 // 예시: 앞으로 만들 라우트
 // (완료) /api/posts                      괴담 목록·보기·쓰기·수정·삭제 → routes/posts.js
 // app.post('/api/posts/:id/reactions', ...) 소름 / 덤덤

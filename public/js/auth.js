@@ -141,5 +141,43 @@
     });
   }
 
+  /* ---------- 내 계정 화면: 닉네임 바꾸기 (7일에 한 번) ---------- */
+  const nickForm = $('#nickname-form');
+  if (nickForm) {
+    const input = $('#nickname-input');
+    const submit = $('#nickname-submit');
+    const msg = $('#nickname-msg');
+    const say = (text, ok) => { msg.textContent = text || ''; msg.classList.toggle('auth-msg--ok', !!ok); };
+    const whenText = (iso) => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const lock = (nextAt) => {
+      input.disabled = true;
+      submit.disabled = true;
+      say(whenText(nextAt) + '부터 다시 바꿀 수 있어요.');
+    };
+
+    ready.then((user) => {
+      if (!user) return;
+      call('GET', '/api/auth/me/nickname')
+        .then((d) => { if (d.nextChangeAt) lock(d.nextChangeAt); })
+        .catch(() => {});
+    });
+
+    nickForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nickname = input.value.trim();
+      if (!nickname) { say('새 닉네임을 입력해 주세요.'); input.focus(); return; }
+      if (!confirm('닉네임을 "' + nickname + '"(으)로 바꿀까요?\n바꾼 뒤 7일 동안은 다시 바꿀 수 없어요.')) return;
+      submit.disabled = true;
+      try {
+        await call('PATCH', '/api/auth/me/nickname', { nickname });
+        say('닉네임을 바꿨어요. 잠시 후 화면을 새로 불러올게요.', true);
+        setTimeout(() => location.reload(), 1200);
+      } catch (err) {
+        say(err.message);
+        submit.disabled = false;
+      }
+    });
+  }
+
   // 로그인·회원가입 화면의 폼은 firebase-auth.js 가 처리합니다
 })();
