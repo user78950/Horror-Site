@@ -129,6 +129,14 @@ button { cursor: pointer; }
   gap: 12px 20px;
   padding-top: 12px; padding-bottom: 12px;
 }
+/* 사이트 공지 띠 (auth.js의 SITE_NOTICE). 헤더 바로 아래, 닫으면 다시 안 보임 */
+.site-notice { border-bottom: 1px solid rgba(255, 153, 0, 0.35); background: rgba(255, 153, 0, 0.08); color: #e8d6c0; font-size: 14px; }
+.site-notice__inner { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.site-notice__text { flex: 1 1 auto; min-width: 0; }
+.site-notice__chip { flex: 0 0 auto; }
+.site-notice__close { flex: 0 0 auto; border: 0; background: none; color: inherit; font: inherit; font-size: 18px; line-height: 1; padding: 4px 8px; cursor: pointer; opacity: 0.7; }
+.site-notice__close:hover, .site-notice__close:focus-visible { opacity: 1; }
+
 .logo {
   display: flex; align-items: center; gap: 10px;
   text-decoration: none;
@@ -1065,6 +1073,7 @@ body.void-page { background: #000; }
 body.void-reading { background: #000; }
 body.void-reading .site-header,
 body.void-reading .site-footer,
+body.void-reading .site-notice,
 body.void-reading #post-chips { display: none; }
 /* 칠흑 모드에서도 수정·삭제·신고는 보이되, 글을 방해하지 않게 흐리게 */
 body.void-reading .post-actions { opacity: 0.55; transition: opacity .2s ease; }

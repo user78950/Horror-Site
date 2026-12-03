@@ -47,6 +47,46 @@
 
   window.HorrorAuth = { ready, logout, loginUrl };
 
+  /* ---------- 사이트 공지 띠 (모든 페이지, 헤더 바로 아래) ----------
+     - 공지를 끄려면 text를 '' 로 비우세요.
+     - 새 공지를 올릴 때는 id도 바꾸세요. 예전 공지를 닫은 사람에게도 다시 보여요.
+     - 닫으면 이 브라우저에 기억해서 다시 안 보여요. */
+  const SITE_NOTICE = {
+    id: 'beta-2026-12',
+    text: '지금은 베타 기간이에요. "유료" 표시가 붙은 연출도 모두 무료로 쓸 수 있어요.'
+  };
+  (function showNotice() {
+    const header = $('.site-header');
+    if (!SITE_NOTICE.text || !header) return;
+    const key = 'site-notice-closed';
+    try { if (localStorage.getItem(key) === SITE_NOTICE.id) return; } catch (e) { /* 저장소를 못 쓰면 그냥 보여 줌 */ }
+
+    const bar = document.createElement('div');
+    bar.className = 'site-notice';
+    bar.setAttribute('role', 'note');
+    bar.setAttribute('aria-label', '사이트 공지');
+    const inner = document.createElement('div');
+    inner.className = 'container site-notice__inner';
+    const chip = document.createElement('span');
+    chip.className = 'chip chip--amber site-notice__chip';
+    chip.textContent = 'BETA';
+    const text = document.createElement('p');
+    text.className = 'site-notice__text';
+    text.textContent = SITE_NOTICE.text;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'site-notice__close';
+    close.setAttribute('aria-label', '공지 닫기');
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      try { localStorage.setItem(key, SITE_NOTICE.id); } catch (e) { /* 이번에만 닫힘 */ }
+      bar.remove();
+    });
+    inner.append(chip, text, close);
+    bar.append(inner);
+    header.after(bar);
+  })();
+
   /* ---------- 헤더 표시 ---------- */
   ready.then((user) => {
     document.querySelectorAll('[data-auth-slot]').forEach((slot) => {
