@@ -21,6 +21,42 @@ app.use('/api/uploads', require('./routes/uploads'));
 app.use(express.json({ limit: '1mb' }));
 // 올린 사진: UPLOAD_DIR 에서 /uploads/... 주소로 제공 (배포에서는 영구 디스크)
 app.use('/uploads', express.static(require('./lib/paths').UPLOAD_DIR, { maxAge: '7d', immutable: true }));
+
+// ---------- HTML 페이지: 서버가 사이트 주소·글 제목을 채워서 보냄 (검색·공유 미리보기용, lib/pages.js) ----------
+const pages = require('./lib/pages');
+const db = require('./db/database');
+
+// 예전 글 주소 post.html?id=12 → 새 주소 /post/12 (주소 끝의 #cm 같은 부분은 브라우저가 그대로 붙여 줌)
+app.get('/post.html', (req, res) => {
+  const id = String(req.query.id || '');
+  res.redirect(301, /^\d+$/.test(id) ? '/post/' + id : '/');
+});
+
+// 글 보기: 제목·요약을 title, 메타 설명, 공유 미리보기에 넣어 보냄. 본문·연출은 지금처럼 posts.js 가 불러옴
+const POST_FALLBACK_DESC = '회원이 직접 쓴 괴담을 읽어 보세요. 소리와 화면 연출이 들어간 이야기도 있어요. 다 읽었다면 소름을 누르고 댓글로 비슷한 경험을 남겨 주세요.';
+app.get('/post/:id', (req, res) => {
+  const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : null;
+  const row = id && db.prepare('SELECT id, title, excerpt FROM posts WHERE id = ?').get(id);   // 조회수는 올리지 않음
+  const e = pages.escapeHtml;
+  const title = row ? row.title + ' · ' + pages.SITE_NAME : '글을 찾을 수 없어요 · ' + pages.SITE_NAME;
+  const desc = (row && pages.shorten(row.excerpt, 110)) || POST_FALLBACK_DESC;
+  const html = pages.render('post.html', req, {
+    TITLE: e(title),
+    OG_TITLE: e(row ? row.title : title),
+    DESCRIPTION: e(desc),
+    PATH: row ? '/post/' + row.id : '/',
+    ROBOTS: row ? 'index, follow' : 'noindex'
+  });
+  res.status(row ? 200 : 404).type('html').send(html);
+});
+
+// 고정 페이지: 정해 둔 이름만 (다른 파일을 읽지 못하게 영문 소문자만 허용)
+app.get(['/', '/:name.html'], (req, res, next) => {
+  const name = req.params.name || 'index';
+  if (!/^[a-z]+$/.test(name) || !pages.PAGES.has(name)) return next();
+  res.type('html').send(pages.render(name + '.html', req));
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- API (다음 단계) ----------

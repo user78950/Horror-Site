@@ -27,12 +27,12 @@
     return data;
   }
 
-  // 로그인 후 돌아갈 곳: 우리 사이트의 페이지 이름만 허용 (다른 사이트로 빼돌리기 방지)
+  // 로그인 후 돌아갈 곳: 우리 사이트의 페이지 이름 또는 글 주소(post/12)만 허용 (다른 사이트로 빼돌리기 방지)
   function safeNext(raw) {
     const v = String(raw || '');
-    return /^[a-z0-9_-]+\.html(\?[a-z0-9_=&%-]*)?$/i.test(v) ? v : 'index.html';
+    return /^(?:[a-z0-9_-]+\.html(\?[a-z0-9_=&%-]*)?|post\/\d+)$/i.test(v) ? v : 'index.html';
   }
-  const here = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
+  const here = () => (location.pathname.replace(/^\/+/, '') || 'index.html') + location.search;
   const loginUrl = () => 'login.html?next=' + encodeURIComponent(here());
 
   // 지금 로그인한 사람 (없으면 null). 페이지가 열릴 때 한 번 물어봄

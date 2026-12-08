@@ -56,7 +56,7 @@
     const text = el('div', 'post-card__text');
     const h = el('h3', 'post-card__title');
     const a = el('a', '', p.title);
-    a.href = 'post.html?id=' + p.id;
+    a.href = '/post/' + p.id;
     h.append(a);
     text.append(h, el('p', 'post-card__excerpt', p.excerpt));
     const foot = el('div', 'post-card__foot');

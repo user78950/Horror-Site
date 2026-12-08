@@ -3,7 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>괴담 · 심야 archive</title>
+  <!-- /post/12 주소에서도 css/, js/, sounds/ 같은 주소가 사이트 맨 앞에서 시작하도록 -->
+  <base href="/">
+  <!-- 아래 {{...}} 는 서버(server.js의 /post/:id)가 글 제목·요약으로 채워요 -->
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="robots" content="{{ROBOTS}}">
+  <link rel="canonical" href="{{ORIGIN}}{{PATH}}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="심야 archive">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="{{OG_TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{ORIGIN}}{{PATH}}">
+  <meta property="og:image" content="{{ORIGIN}}/images/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">

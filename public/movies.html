@@ -4,6 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>공포영화 매니아 랭킹 &amp; 투표 · 심야 archive</title>
+  <!-- 검색·공유 미리보기. {{ORIGIN}} 은 서버(lib/pages.js)가 사이트 주소로 채워요 -->
+  <meta name="description" content="공포영화 매니아들이 1~5점으로 매긴 무서움 점수로 순위를 정해요. 투표 인원과 점수 계산 방법을 확인하고, 본 영화에 직접 점수를 남겨 순위를 함께 만들어 보세요.">
+  <link rel="canonical" href="{{ORIGIN}}/movies.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="심야 archive">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="공포영화 매니아 랭킹 &amp; 투표 · 심야 archive">
+  <meta property="og:description" content="공포영화 매니아들이 1~5점으로 매긴 무서움 점수로 순위를 정해요. 투표 인원과 점수 계산 방법을 확인하고, 본 영화에 직접 점수를 남겨 순위를 함께 만들어 보세요.">
+  <meta property="og:url" content="{{ORIGIN}}/movies.html">
+  <meta property="og:image" content="{{ORIGIN}}/images/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -91,6 +104,11 @@
         <div class="panel__head">
           <h2 class="panel__title" style="font-size: 20px" id="mv-list-title">매니아 공식 무서움 순위</h2>
           <span class="mono muted" style="font-size: 12px">점수가 적은 영화는 보정 평균으로 순위를 정해요</span>
+        </div>
+        <!-- 순위 기준: movies.js 가 서버에서 받은 숫자로 채움 -->
+        <div class="note-box" id="mv-basis" aria-label="순위 기준">
+          <p id="mv-basis-stats">투표 정보를 불러오는 중…</p>
+          <p class="muted" style="font-size: 13px" id="mv-basis-method">계산 방법: 보정 평균 = (점수 합 + 3 × 전체 평균) ÷ (투표 수 + 3). 투표가 적은 영화는 전체 평균 쪽으로 당겨지고, 투표가 많을수록 실제 평균에 가까워져요.</p>
         </div>
         <div id="mv-list" style="display: flex; flex-direction: column; gap: 14px" aria-live="polite">
           <p class="muted">불러오는 중…</p>

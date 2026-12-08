@@ -153,6 +153,20 @@
     return art;
   }
 
+  /* ---------- 순위 기준: 투표 인원, 계산 방법, 최근 갱신 날짜 ---------- */
+  function showBasis(data) {
+    const n = (v) => Number(v || 0).toLocaleString('ko-KR');
+    const updated = data.updatedAt
+      ? new Date(data.updatedAt).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : '아직 없음';
+    $('#mv-basis-stats').textContent = `참여한 회원 ${n(data.voters)}명 · 모인 무서움 점수 ${n(data.totalVotes)}개 · 최근 갱신 ${updated}`;
+    const prior = data.priorVotes || 3;
+    const avg = typeof data.globalAverage === 'number' ? data.globalAverage.toFixed(1) : '3.0';
+    $('#mv-basis-method').textContent =
+      `계산 방법: 보정 평균 = (점수 합 + ${prior} × 전체 평균 ${avg}) ÷ (투표 수 + ${prior}). ` +
+      '투표가 적은 영화는 전체 평균 쪽으로 당겨지고, 투표가 많을수록 그 영화의 실제 평균에 가까워져요.';
+  }
+
   /* ---------- 불러오기 ---------- */
   async function load() {
     const list = $('#mv-list');
@@ -162,6 +176,7 @@
       TAGS = data.tags;
       movies = data.movies;
       $('#mv-total').textContent = data.totalVotes.toLocaleString('ko-KR');
+      showBasis(data);
       feature.textContent = '';
       list.textContent = '';
       if (!movies.length) {

@@ -12,7 +12,8 @@
   const section = $('#cm');
   if (!section) return;
 
-  const postId = new URLSearchParams(location.search).get('id');
+  // 글 번호: 새 주소 /post/12, 없으면 예전 주소 post.html?id=12
+  const postId = (location.pathname.match(/^\/post\/(\d+)\/?$/) || [])[1] || new URLSearchParams(location.search).get('id');
   if (!/^\d+$/.test(postId || '')) return;
 
   const list = $('#cm-list');

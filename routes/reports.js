@@ -67,10 +67,10 @@ router.get('/', requireAdmin, (req, res) => {
     let target = null;
     if (g.targetType === 'post') {
       const p = db.prepare('SELECT p.id, p.title, p.excerpt, COALESCE(u.nickname, p.author) AS author FROM posts p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = ?').get(g.targetId);
-      if (p) target = { title: p.title, preview: p.excerpt, author: p.author, link: 'post.html?id=' + p.id };
+      if (p) target = { title: p.title, preview: p.excerpt, author: p.author, link: '/post/' + p.id };
     } else {
       const c = db.prepare('SELECT c.id, c.post_id, c.content, u.nickname AS author FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?').get(g.targetId);
-      if (c) target = { title: '댓글', preview: c.content.slice(0, 200), author: c.author, link: 'post.html?id=' + c.post_id + '#cm' };
+      if (c) target = { title: '댓글', preview: c.content.slice(0, 200), author: c.author, link: '/post/' + c.post_id + '#cm' };
     }
     return { ...g, count: g.reports.length, target, deleted: !target };
   }).sort((a, b) => b.count - a.count);

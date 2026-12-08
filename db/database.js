@@ -136,6 +136,11 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_movie_ratings_movie ON movie_ratings (movie_id);
 `);
 
+// 영화마다 무서움 점수가 마지막으로 바뀐 때 (순위 페이지의 "최근 갱신" 표시용)
+if (!db.prepare('PRAGMA table_info(movies)').all().some((c) => c.name === 'ratings_changed_at')) {
+  db.exec('ALTER TABLE movies ADD COLUMN ratings_changed_at TEXT');
+}
+
 // 글 보여 주는 방식: normal(기본) / void(칠흑 모드: 검은 바탕에 제목·글·사진만)
 if (!db.prepare('PRAGMA table_info(posts)').all().some((c) => c.name === 'display')) {
   db.exec("ALTER TABLE posts ADD COLUMN display TEXT NOT NULL DEFAULT 'normal'");

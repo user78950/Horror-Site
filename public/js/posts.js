@@ -96,7 +96,7 @@
       const text = el('div', 'post-card__text');
       const h = el('h2', 'post-card__title');
       const a = el('a', '', p.title);
-      a.href = 'post.html?id=' + p.id;
+      a.href = '/post/' + p.id;
       h.append(a);
       text.append(h, el('p', 'post-card__excerpt', p.excerpt));
       const foot = el('div', 'post-card__foot');
@@ -183,11 +183,11 @@
         if (p.warnings.includes('faint')) chips.append(el('span', 'chip chip--outline-amber', '심약자 주의'));
         const h = el('h1', 'home-hero__title');
         const a = el('a', '', p.title);
-        a.href = 'post.html?id=' + p.id;
+        a.href = '/post/' + p.id;
         h.append(a);
         const actions = el('div', 'home-hero__actions');
         const read = el('a', 'btn btn--primary btn--lg', '지금 읽기');
-        read.href = 'post.html?id=' + p.id;
+        read.href = '/post/' + p.id;
         actions.append(read, el('span', 'shudder-btn', '소름 ' + p.likes.toLocaleString('ko-KR')),
           el('span', 'stat', '댓글 ' + p.comments.toLocaleString('ko-KR')), el('span', 'stat', '조회 ' + p.views.toLocaleString('ko-KR')));
         const by = el('p', 'muted');
@@ -280,7 +280,8 @@
      ========================================================= */
   const postView = $('#post-view');
   if (postView) {
-    const id = params.get('id');
+    // 새 주소 /post/12 에서 글 번호를 읽고, 없으면 예전 주소 post.html?id=12 방식으로
+    const id = (location.pathname.match(/^\/post\/(\d+)\/?$/) || [])[1] || params.get('id');
     const state = $('#post-state');
     const article = $('#article');
 
@@ -720,7 +721,7 @@
       /* ---- 수정 모드 ---- */
       $('#editor-heading').textContent = '괴담 수정';
       publish.textContent = '수정 완료';
-      $('#cancel-link').href = 'post.html?id=' + id;
+      $('#cancel-link').href = '/post/' + id;
       say('불러오는 중…');
       publish.disabled = true;
       api('GET', '/api/posts/' + id + '?edit=1')
@@ -783,7 +784,7 @@
         .then((res) => {
           if (!id) store.del(DRAFT_KEY);
           leaving = true;
-          location.href = 'post.html?id=' + (id || res.id);
+          location.href = '/post/' + (id || res.id);
         })
         .catch((err) => {
           publish.disabled = false;

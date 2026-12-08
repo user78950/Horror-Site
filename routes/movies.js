@@ -83,7 +83,19 @@ router.get('/', (req, res) => {
 
   const limit = Math.min(100, parseInt(req.query.limit, 10) || 100);
   const totalVotes = db.prepare('SELECT COUNT(*) AS n FROM movie_ratings').get().n;
-  res.json({ movies: movies.slice(0, limit), totalVotes, tags: TAGS, priorVotes: PRIOR_VOTES });
+  const voters = db.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM movie_ratings').get().n;   // 점수를 낸 회원 수
+  // 최근 갱신: 점수가 바뀐 때, 영화가 등록·수정된 때 중 가장 최근 (예전 데이터는 점수를 처음 낸 때로 대신)
+  const updatedAt = db.prepare(
+    `SELECT MAX(t) AS t FROM (
+       SELECT MAX(ratings_changed_at) AS t FROM movies
+       UNION ALL SELECT MAX(updated_at) FROM movies
+       UNION ALL SELECT MAX(created_at) FROM movies
+       UNION ALL SELECT MAX(created_at) FROM movie_ratings)`
+  ).get().t || null;
+  res.json({
+    movies: movies.slice(0, limit), totalVotes, voters, updatedAt,
+    globalAverage: Math.round(C * 10) / 10, tags: TAGS, priorVotes: PRIOR_VOTES
+  });
 });
 
 // 등록·수정·삭제 (관리자)
@@ -138,7 +150,7 @@ router.post('/:id/rating', requireVerified, (req, res) => {
       ).run(req.user.id, id, score, new Date().toISOString());
     }
     const agg = db.prepare('SELECT COUNT(*) AS c, COALESCE(SUM(score), 0) AS s FROM movie_ratings WHERE movie_id = ?').get(id);
-    db.prepare('UPDATE movies SET rating_count = ?, rating_sum = ? WHERE id = ?').run(agg.c, agg.s, id);
+    db.prepare('UPDATE movies SET rating_count = ?, rating_sum = ?, ratings_changed_at = ? WHERE id = ?').run(agg.c, agg.s, new Date().toISOString(), id);
     db.exec('COMMIT');
     res.json({ votes: agg.c, average: agg.c ? Math.round((agg.s / agg.c) * 10) / 10 : null, myScore: score });
   } catch (err) {

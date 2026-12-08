@@ -10,7 +10,8 @@ const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const params = new URLSearchParams(location.search);
-const safeNext = (raw) => (/^[a-z0-9_-]+\.html(\?[a-z0-9_=&%-]*)?$/i.test(String(raw || '')) ? raw : 'index.html');
+// 로그인 후 돌아갈 곳: 우리 사이트의 페이지 이름 또는 글 주소(post/12)만 허용 (auth.js 와 같은 규칙)
+const safeNext = (raw) => (/^(?:[a-z0-9_-]+\.html(\?[a-z0-9_=&%-]*)?|post\/\d+)$/i.test(String(raw || '')) ? raw : 'index.html');
 const next = safeNext(params.get('next'));
 const msgBox = $('#auth-msg');
 const say = (text, ok) => {
