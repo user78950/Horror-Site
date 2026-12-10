@@ -50,6 +50,39 @@ app.get('/post/:id', (req, res) => {
   res.status(row ? 200 : 404).type('html').send(html);
 });
 
+// robots.txt: 검색엔진에게 볼 곳·안 볼 곳과 sitemap 위치를 알려 줌
+// (로그인·내 계정·글쓰기·관리자 화면과 API는 검색 결과에 나올 필요가 없어서 뺌)
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send([
+    'User-agent: *',
+    'Disallow: /api/',
+    'Disallow: /admin.html',
+    'Disallow: /account.html',
+    'Disallow: /write.html',
+    'Disallow: /login.html',
+    'Disallow: /signup.html',
+    '',
+    'Sitemap: ' + pages.siteOrigin(req) + '/sitemap.xml',
+    ''
+  ].join('\n'));
+});
+
+// sitemap.xml: 검색엔진에게 알려 줄 페이지 목록. 글이 새로 올라오거나 고쳐지면 자동으로 반영됨
+app.get('/sitemap.xml', (req, res) => {
+  const origin = pages.escapeHtml(pages.siteOrigin(req));
+  const url = (loc, lastmod) => '  <url><loc>' + origin + loc + '</loc>' + (lastmod ? '<lastmod>' + pages.escapeHtml(lastmod.slice(0, 10)) + '</lastmod>' : '') + '</url>';
+  const latest = db.prepare('SELECT MAX(COALESCE(updated_at, created_at)) AS t FROM posts').get().t;
+  const posts = db.prepare('SELECT id, COALESCE(updated_at, created_at) AS t FROM posts ORDER BY id DESC LIMIT 45000').all();   // 한 파일 최대 5만 개
+  const lines = [
+    url('/', latest),
+    url('/movies.html'),
+    url('/guidelines.html'),
+    url('/privacy.html'),
+    ...posts.map((p) => url('/post/' + p.id, p.t))
+  ];
+  res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + lines.join('\n') + '\n</urlset>\n');
+});
+
 // 고정 페이지: 정해 둔 이름만 (다른 파일을 읽지 못하게 영문 소문자만 허용)
 app.get(['/', '/:name.html'], (req, res, next) => {
   const name = req.params.name || 'index';
