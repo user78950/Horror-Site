@@ -54,6 +54,25 @@
   <p class="post-state" id="admin-state" aria-live="polite">불러오는 중…</p>
 
   <div id="admin-view" hidden style="display: flex; flex-direction: column; gap: 16px">
+    <!-- 성장 숫자판: admin.js 가 /api/admin/stats 로 채움 -->
+    <section class="panel growth" aria-labelledby="growth-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="growth-title">성장 숫자판</h2>
+        <span class="panel__meta" id="growth-time"></span>
+      </div>
+      <p class="muted" style="font-size: 13px">내(운영자) 활동과 예전 시드 글은 빼고 세요. 주는 한국 시간 월요일~일요일이에요.</p>
+      <div class="growth__tiles" id="growth-tiles"></div>
+      <p class="growth__hint" id="growth-hint" hidden></p>
+      <div class="table-wrap">
+        <table class="info-table growth__table">
+          <thead><tr><th scope="col">주 (월요일 시작)</th><th scope="col">새 회원</th><th scope="col">글 쓴 회원</th><th scope="col">새 글</th><th scope="col">댓글</th><th scope="col">소름</th></tr></thead>
+          <tbody id="growth-rows"><tr><td colspan="6">불러오는 중…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size: 12px">검색으로 들어온 수는 구글 서치 콘솔·네이버 서치어드바이저의 "실적/리포트"에서 확인해요.</p>
+    </section>
+
+    <h2 class="panel__title" style="font-size: 20px; margin-top: 8px">신고 관리</h2>
     <div class="filter-bar__group" role="tablist" aria-label="처리 상태" data-toggle-group="selected">
       <button type="button" class="toggle toggle--solid" role="tab" aria-selected="true" data-status="open">대기 중 <span class="mono" id="admin-open-count"></span></button>
       <button type="button" class="toggle toggle--solid" role="tab" aria-selected="false" data-status="resolved">처리함</button>

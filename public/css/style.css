@@ -1119,6 +1119,15 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
 /* 개인정보 처리방침 */
 .fill-me { padding: 0 4px; border-radius: 3px; background: rgba(255, 153, 0, 0.18); color: var(--amber-text); font-weight: 600; }
 .table-wrap { overflow-x: auto; }
+/* 관리자 성장 숫자판 (admin.html) */
+.growth__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.growth__tile { padding: 14px 16px; border-radius: var(--r-md); background: var(--bg-hover); display: flex; flex-direction: column; gap: 4px; }
+.growth__label { font-size: 12px; color: var(--text-muted); }
+.growth__num { font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: var(--text-body); }
+.growth__sub { font-size: 12px; color: var(--text-soft); }
+.growth__hint { font-size: 13px; color: var(--amber); }
+.growth__table th[scope="row"] { color: var(--text-soft); font-family: inherit; font-weight: 500; white-space: nowrap; }
+.growth__table .growth__current th, .growth__table .growth__current td { color: var(--text-body); font-weight: 600; }
 .info-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
 .info-table th, .info-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .info-table th { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); font-weight: 600; }
