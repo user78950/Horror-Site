@@ -1070,16 +1070,34 @@ body.void-page { background: #000; }
   padding: 36px 40px;
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
-  background: radial-gradient(ellipse at 0% 0%, rgba(255, 42, 75, 0.18), rgba(18, 18, 22, 0) 60%), var(--bg-card);
+  /* 배경 사진(오른쪽) 위에 왼쪽부터 어둡게 덮어서 글자가 잘 읽히게 */
+  min-height: 340px;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 42, 75, 0.18), rgba(18, 18, 22, 0) 60%),
+    linear-gradient(90deg, rgb(18, 18, 22) 0%, rgb(18, 18, 22) 38%, rgba(18, 18, 22, 0.82) 58%, rgba(18, 18, 22, 0.25) 100%),
+    url("/images/home-hero.jpg") right center / 52% auto no-repeat,
+    var(--bg-card);
   box-shadow: 0 0 40px -12px rgba(255, 42, 75, 0.35);
 }
+.home-hero > * { position: relative; max-width: 640px; }
 .home-hero__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .home-hero__label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--blood-text); }
 .home-hero__title { font-family: var(--font-head); font-weight: 900; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.25; letter-spacing: -0.02em; }
 .home-hero__title a { text-decoration: none; }
 .home-hero__excerpt { max-width: 760px; font-size: 16px; line-height: 1.75; color: var(--text-body); }
 .home-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
-@media (max-width: 720px) { .home-hero { padding: 24px 20px; } }
+@media (max-width: 720px) {
+  /* 휴대폰: 사진을 꽉 채우고 전체를 더 어둡게 (글자가 사진 위에 겹치므로) */
+  .home-hero {
+    padding: 24px 20px;
+    min-height: 300px;
+    background:
+      linear-gradient(180deg, rgba(18, 18, 22, 0.7) 0%, rgba(18, 18, 22, 0.88) 55%, rgb(18, 18, 22) 100%),
+      url("/images/home-hero.jpg") center 30% / cover no-repeat,
+      var(--bg-card);
+  }
+}
 
 /* 칠흑 모드로 보는 글 (post.html, 작성자가 '칠흑 모드' 선택) */
 .void-exit { display: none; }
