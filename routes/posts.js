@@ -165,7 +165,9 @@ router.post('/', requireVerified, (req, res) => {
   if (Number.isInteger(draftId) && draftId > 0) {
     db.prepare('DELETE FROM drafts WHERE id = ? AND user_id = ?').run(draftId, req.user.id);
   }
-  res.status(201).json({ id: Number(result.lastInsertRowid) });
+  // 이 회원의 첫 글이면 화면에서 환영 안내를 보여 줌 (posts.js)
+  const firstPost = db.prepare('SELECT COUNT(*) AS n FROM posts WHERE user_id = ?').get(req.user.id).n === 1;
+  res.status(201).json({ id: Number(result.lastInsertRowid), firstPost });
 });
 
 // 수정

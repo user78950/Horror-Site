@@ -333,6 +333,17 @@
           reportBtn.hidden = post.isMine;
           reportBtn.addEventListener('click', () => window.HorrorReport && HorrorReport.open('post', post.id, '「' + post.title + '」 글을 신고해요.'));
 
+          // 첫 글 환영 안내: 방금 첫 글을 올린 작성자 본인에게만 한 번
+          let welcomeId = null;
+          try { welcomeId = sessionStorage.getItem('first-post-welcome'); } catch (e) { welcomeId = null; }
+          if (post.isMine && welcomeId === String(post.id)) {
+            try { sessionStorage.removeItem('first-post-welcome'); } catch (e) { /* 무시 */ }
+            const box = $('#first-welcome');
+            $('#first-welcome-best').textContent = post.bestThreshold;
+            $('#first-welcome-close').addEventListener('click', () => { box.hidden = true; });
+            box.hidden = false;
+          }
+
           // 본문은 서버에서 허용한 태그만 남긴 HTML이라 그대로 넣음
           article.innerHTML = post.content;
           // 연출 엔진이 글자를 바꾸기 전에(타자 효과 등) 읽을 문장을 먼저 모아 둠
@@ -783,6 +794,10 @@
       api(id ? 'PUT' : 'POST', id ? '/api/posts/' + id : '/api/posts', data)
         .then((res) => {
           if (!id) store.del(DRAFT_KEY);
+          // 첫 글이면 글 화면에서 환영 안내를 한 번 보여 주도록 표시 (이 탭에서만 기억)
+          if (!id && res.firstPost) {
+            try { sessionStorage.setItem('first-post-welcome', String(res.id)); } catch (e) { /* 못 쓰면 안내만 생략 */ }
+          }
           leaving = true;
           location.href = '/post/' + (id || res.id);
         })

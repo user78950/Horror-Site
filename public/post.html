@@ -54,6 +54,25 @@
   <div class="post-view" id="post-view" hidden>
     <a href="index.html" class="void-exit">← 나가기</a>
 
+    <!-- 첫 글 환영 안내: 첫 글을 올린 직후 작성자에게만 한 번 (posts.js) -->
+    <section class="panel first-welcome" id="first-welcome" aria-labelledby="first-welcome-title" hidden>
+      <div class="panel__head">
+        <h2 class="panel__title" id="first-welcome-title">첫 괴담이 올라갔어요. 축하해요!</h2>
+        <button type="button" class="btn btn--text btn--sm" id="first-welcome-close" aria-label="환영 안내 닫기">닫기</button>
+      </div>
+      <ol class="first-welcome__steps">
+        <li><strong>친구에게 보내 보세요.</strong> 카톡에 링크를 붙여 넣으면 제목과 요약이 함께 보여요. 첫 독자는 대부분 아는 사람이에요.</li>
+        <li><strong>소름을 모아 보세요.</strong> 소름에서 덤덤을 뺀 점수가 <span id="first-welcome-best">10</span>점이 되면 명예의 전당에 올라가요.</li>
+        <li><strong>댓글에 답해 보세요.</strong> 독자와 이야기를 나누면 다음 글을 기다리는 사람이 생겨요.</li>
+      </ol>
+      <div class="first-welcome__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-share>링크 공유하기</button>
+        <a href="profile.html" class="btn btn--ghost btn--sm">내 프로필에서 보기</a>
+        <a href="write.html" class="btn btn--text btn--sm">다음 글 쓰기</a>
+      </div>
+      <p class="share-box__note" data-share-note role="status"></p>
+    </section>
+
     <section class="fx-gate" id="fx-gate" aria-label="소리 설정" hidden>
       <div class="fx-gate__text">
         <p class="fx-gate__title">이 글에는 소리와 화면 연출이 있어요</p>

@@ -949,6 +949,11 @@ body.void-page { background: #000; }
 /* 글 보기 (post.html) */
 .post-state { padding: 60px 24px; text-align: center; color: var(--text-muted); }
 .post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+/* 첫 글 환영 안내 (post.html) */
+.first-welcome { border-color: rgba(255, 153, 0, 0.45); background: rgba(255, 153, 0, 0.06); }
+.first-welcome__steps { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+.first-welcome__steps strong { color: var(--text-body); }
+.first-welcome__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* 글 아래 공유 상자 (post.html) */
 .share-box { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .share-box__text { flex: 1 1 240px; color: var(--text-soft); font-size: 14px; }
