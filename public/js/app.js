@@ -156,19 +156,42 @@
     });
   }
 
-  // 공유: 주소 복사
-  const shareBtn = $('#share-btn');
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(location.href);
-        shareBtn.textContent = '링크 복사됨';
-      } catch (err) {
-        shareBtn.textContent = '복사 실패';
-      }
-      setTimeout(() => { shareBtn.textContent = '공유'; }, 1800);
-    });
+  // 공유 버튼 ([data-share]): 휴대폰은 기기의 공유 창(카톡 등), 안 되면 링크 복사
+  // 주소는 ?, # 뒤를 뺀 깔끔한 글 주소(/post/12)를 보냄
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* 아래 방법으로 */ }
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.position = 'fixed';
+    box.style.opacity = '0';
+    document.body.append(box);
+    box.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    box.remove();
+    return ok;
   }
+  $$('[data-share]').forEach((btn) => {
+    const label = btn.textContent;
+    btn.addEventListener('click', async () => {
+      const url = location.origin + location.pathname;
+      const desc = $('meta[name="description"]');
+      const data = { title: document.title, text: desc ? desc.content : '', url };
+      const notes = $$('[data-share-note]');
+      const say = (msg) => notes.forEach((n) => { n.textContent = msg; });
+      // 터치 화면 기기만 공유 창 사용 (컴퓨터에서는 공유 창보다 링크 복사가 편해서)
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share(data); return; } catch (e) {
+          if (e && e.name === 'AbortError') return;   // 공유 창을 그냥 닫은 경우
+        }
+      }
+      const ok = await copyText(url);
+      btn.textContent = ok ? '링크 복사됨' : '복사 실패';
+      say(ok ? '링크를 복사했어요. 카톡이나 메신저에 붙여 넣으면 제목과 요약이 함께 보여요.' : '복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.');
+      setTimeout(() => { btn.textContent = label; }, 1800);
+    });
+  });
 
   // 사이드바 시계 (한국 시간)
   const clock = $('#clock');
@@ -217,7 +240,13 @@
   const titleInput = $('#title');
   if (titleInput) {
     const titleCount = $('#title-count');
-    const update = () => { titleCount.textContent = titleInput.value.length; };
+    const nudge = $('#title-nudge');
+    const update = () => {
+      titleCount.textContent = titleInput.value.length;
+      // 제목이 너무 짧으면 구체적으로 써 보라고 살짝 안내 (막지는 않음)
+      const len = titleInput.value.trim().length;
+      if (nudge) nudge.hidden = !(len > 0 && len < 8);
+    };
     titleInput.addEventListener('input', update);
     document.addEventListener('editor:refresh', update);   // 수정할 글을 불러온 뒤
     update();

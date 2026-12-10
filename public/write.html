@@ -113,9 +113,11 @@
 
       <section class="editor-card">
         <div class="title-field">
-          <label for="title" class="mono muted" style="font-size: 12px">제목 · 열람 시 긴장도 극대화 제목 추천</label>
-          <input id="title" name="title" type="text" maxlength="60" placeholder="제목을 입력하세요" autocomplete="off">
-          <p class="title-field__count"><span id="title-count">33</span> / 60자</p>
+          <label for="title" class="mono muted" style="font-size: 12px">제목</label>
+          <input id="title" name="title" type="text" maxlength="60" placeholder="예: 새벽 3시, 엘리베이터 거울 속에 한 명이 더 있었다" autocomplete="off" aria-describedby="title-hint">
+          <p class="title-field__count"><span id="title-count">0</span> / 60자</p>
+          <p class="title-field__hint" id="title-hint">이 제목이 검색 결과와 카톡 공유 미리보기에 그대로 보여요. "무서운 이야기"보다 <strong>언제·어디서·무슨 일</strong>이 들어간 제목이 검색으로 찾기 쉬워요.</p>
+          <p class="title-field__nudge" id="title-nudge" role="status" hidden>조금 더 구체적으로 써 보면 어때요? 장소나 시간을 넣어 보세요.</p>
         </div>
 
         <div class="format-bar" role="toolbar" aria-label="서식">
@@ -189,7 +191,7 @@
         <h2 class="panel__title" style="font-size: 16px">공포 스토리텔러 비법</h2>
         <div class="tip"><span class="tip__num">01</span><div><p class="tip__title">구체적 시공간 명시</p><p class="tip__desc">“어느 날 밤”보다는 “2023년 11월 4일 새벽 3시 17분, 신림동 반지하방”처럼 정확한 환경을 묘사할 때 독자의 심리적 방어선이 무너집니다.</p></div></div>
         <div class="tip"><span class="tip__num">02</span><div><p class="tip__title">점진적 공포의 증폭 (Crescendo)</p><p class="tip__desc">처음엔 작은 이상 현상(시계 소리, 이상한 냄새)으로 시작하여 마침내 정체를 드러내는 구조를 취하세요.</p></div></div>
-        <div class="tip"><span class="tip__num">03</span><div><p class="tip__title">시각적/청각적 증거물 배치</p><p class="tip__desc">실제 촬영한 흐릿한 사진이나 현장 녹음 오디오를 중간에 삽입하면 ‘소름’ 투표 수가 급상승합니다.</p></div></div>
+        <div class="tip"><span class="tip__num">03</span><div><p class="tip__title">시각적/청각적 증거물 배치</p><p class="tip__desc">실제 촬영한 흐릿한 사진이나 현장 녹음 오디오를 중간에 넣으면 이야기에 현장감이 더해져요.</p></div></div>
       </section>
 
       <section class="panel panel--amber">
