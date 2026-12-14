@@ -333,6 +333,9 @@
           reportBtn.hidden = post.isMine;
           reportBtn.addEventListener('click', () => window.HorrorReport && HorrorReport.open('post', post.id, '「' + post.title + '」 글을 신고해요.'));
 
+          // 다른 기능(공유 카드 이미지 등)이 글 정보를 쓸 수 있게 알림
+          document.dispatchEvent(new CustomEvent('post:loaded', { detail: post }));
+
           // 첫 글 환영 안내: 방금 첫 글을 올린 작성자 본인에게만 한 번
           let welcomeId = null;
           try { welcomeId = sessionStorage.getItem('first-post-welcome'); } catch (e) { welcomeId = null; }

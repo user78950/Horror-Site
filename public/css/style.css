@@ -1138,6 +1138,16 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
 .report-reasons label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .report-form .field-label textarea { margin-top: 6px; font-family: var(--font-body); letter-spacing: 0; }
 .report-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* 공유 카드 이미지 만들기 창 (share-card.js) */
+.card-dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.card-group { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; }
+.card-option { font-size: 14px; color: var(--text-soft); cursor: pointer; }
+.card-sentence textarea { margin-top: 6px; font-family: var(--font-body); letter-spacing: 0; }
+.card-previews { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.card-previews:empty { display: none; }
+.card-previews > .btn { flex-basis: 100%; }
+.card-preview { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 0; }
+.card-preview img { display: block; height: 260px; width: auto; border-radius: var(--r-md); border: 1px solid var(--line); }
 
 /* 개인정보 처리방침 */
 .fill-me { padding: 0 4px; border-radius: 3px; background: rgba(255, 153, 0, 0.18); color: var(--amber-text); font-weight: 600; }
