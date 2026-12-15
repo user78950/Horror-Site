@@ -47,41 +47,76 @@
 <main class="container page shift-wrap">
   <div id="shift" class="shift">
 
-    <!-- 1. 시작 화면 -->
-    <section class="game-screen game-intro" id="shift-warn" aria-labelledby="shift-title">
-      <p class="game-intro__tag">나폴리탄 규칙 게임 · 시제품</p>
+    <!-- 1. 시작 화면 (배경: 편의점 그림) -->
+    <section class="game-screen game-intro shift-intro" id="shift-warn" aria-labelledby="shift-title">
+      <p class="game-intro__tag">나폴리탄 규칙 게임 · 시제품 · 제1장</p>
       <h1 class="game-intro__title" id="shift-title">수칙을 지켜라 · 24시 편의점</h1>
       <p class="game-intro__desc">편의점 야간 아르바이트 첫날, 계산대 서랍 밑에서 근무 수칙 한 장을 찾았어요. 사건이 일어날 때마다 수칙을 깨지 않는 행동을 골라 아침 6시까지 버텨 보세요. 수칙 중 하나는 가짜예요.</p>
-      <p class="muted game-intro__note" id="shift-record"></p>
-      <p class="note-box note-box--red game-intro__warn" id="shift-warn-msg">이 게임에는 점프스케어와 큰 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요.</p>
+      <p class="note-box note-box--red game-intro__warn" id="shift-warn-msg">이 게임에는 점프스케어와 큰 소리, 배경 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요. 아이폰은 무음 모드를 꺼야 소리가 나요.</p>
       <div class="game-intro__actions">
         <button type="button" class="btn btn--primary btn--lg" id="shift-start" disabled>근무 시작</button>
         <button type="button" class="btn btn--ghost" id="shift-start-calm" disabled>점프스케어 없이 하기</button>
+        <button type="button" class="btn btn--text" id="shift-open-archive" disabled>엔딩 도감</button>
       </div>
       <p class="muted game-intro__note">원작 괴담: 「[나폴리탄] 24시 편의점 야간 근무자 수칙」</p>
     </section>
 
-    <!-- 2. 근무 화면: 채팅 + 수칙 종이 -->
-    <section class="game-screen shift-play" id="shift-play" hidden aria-label="야간 근무">
-      <div class="game-chat shift-chat" id="shift-chat">
-        <header class="game-chat__head">
-          <p class="game-chat__room" id="shift-time"></p>
-          <div class="shift-lamps" id="shift-lamps" role="img"></div>
-          <button type="button" class="btn btn--ghost btn--sm shift-paper-toggle" id="shift-paper-toggle" aria-controls="shift-paper" aria-expanded="false">수칙 보기</button>
-          <button type="button" class="game-chat__quit" id="shift-quit" aria-label="그만하고 처음 화면으로">×</button>
-        </header>
-        <p class="game-debug" id="shift-debug" hidden></p>
-        <div class="game-log" id="shift-log" aria-live="polite"></div>
-        <div class="game-choices" id="shift-choices"></div>
+    <!-- 2. 엔딩 도감 -->
+    <section class="game-screen shift-archive" id="shift-archive" hidden aria-labelledby="shift-archive-title">
+      <div class="shift-archive__head">
+        <div>
+          <p class="game-intro__tag">제1장 · 24시 편의점</p>
+          <h1 class="shift-archive__title" id="shift-archive-title">엔딩 도감</h1>
+          <p class="shift-archive__desc">지금까지 맞이한 결말과 어긴 수칙의 기록이에요. 잠긴 엔딩은 힌트를 보고 찾아보세요.</p>
+        </div>
+        <div class="shift-progress">
+          <p class="shift-progress__text" id="shift-progress-text"></p>
+          <div class="shift-progress__bar"><span id="shift-progress-fill"></span></div>
+        </div>
       </div>
-      <aside class="shift-paper" id="shift-paper" aria-label="야간 근무자 수칙"></aside>
+      <div class="shift-tabs" id="shift-tabs" role="group" aria-label="엔딩 고르기"></div>
+      <div class="shift-cards" id="shift-cards"></div>
+      <div class="shift-archive__actions">
+        <button type="button" class="btn btn--primary" id="shift-archive-play">근무 시작</button>
+        <button type="button" class="btn btn--ghost" id="shift-archive-back">처음 화면으로</button>
+      </div>
     </section>
 
   </div>
 </main>
 
+<!-- 3. 근무 화면: 화면 전체를 덮는 무대 (배경 그림 + 위 상태 줄 + 아래 대사 상자) -->
+<div class="shift-stage" id="shift-play" hidden aria-label="야간 근무">
+  <div class="shift-stage__bg" aria-hidden="true"></div>
+  <div class="shift-stage__danger" id="shift-danger" aria-hidden="true"></div>
+  <div class="shift-stage__lines" aria-hidden="true"></div>
+
+  <header class="shift-hud">
+    <p class="shift-hud__time"><span class="shift-hud__dot" aria-hidden="true"></span><span class="shift-clock" id="shift-clock">23:58</span><span class="shift-hud__place" id="shift-place"></span></p>
+    <div class="shift-hud__actions">
+      <button type="button" class="shift-hud__btn shift-hud__paper" id="shift-paper-toggle" aria-controls="shift-paper" aria-expanded="false">수칙서</button>
+      <button type="button" class="shift-hud__btn game-chat__sound" id="shift-sound" aria-pressed="false">소리 끄기</button>
+      <button type="button" class="shift-hud__btn shift-hud__quit" id="shift-quit" aria-label="그만하고 처음 화면으로">×</button>
+    </div>
+  </header>
+  <p class="game-debug shift-debug" id="shift-debug" hidden></p>
+
+  <div class="shift-stage__body">
+    <div class="shift-box" id="shift-box">
+      <div class="shift-box__head"><span class="shift-box__who">야간 근무 기록</span><span class="shift-box__rec" id="shift-rec">REC ● 23:58</span></div>
+      <div class="shift-dialog" id="shift-log" aria-live="polite"></div>
+      <div class="shift-choices" id="shift-choices"></div>
+    </div>
+    <aside class="shift-paper" id="shift-paper" aria-label="야간 근무자 수칙"></aside>
+  </div>
+
+  <!-- 결말 화면 (배드 엔딩 / 퇴근 엔딩) -->
+  <section class="shift-ending" id="shift-ending" hidden aria-live="assertive"></section>
+</div>
+
 <script src="js/auth.js"></script>
 <script src="js/effects.js"></script>
+<script src="js/game-audio.js"></script>
 <script src="js/shift.js"></script>
 </body>
 </html>

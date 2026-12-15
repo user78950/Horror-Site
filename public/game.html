@@ -52,7 +52,7 @@
       <p class="game-intro__tag">탈출 게임 · 시제품</p>
       <h1 class="game-intro__title" id="game-title">폐교의 처녀귀신</h1>
       <p class="game-intro__desc">수학여행 담력 테스트로 들어온 폐교에서 처녀귀신 「연화」를 만났어요. 고르는 말에 따라 연화의 마음과 원한이 달라져요. 촛불 일곱 개가 다 꺼지기 전에 탈출하세요.</p>
-      <p class="note-box note-box--red game-intro__warn" id="game-warn-msg">이 게임에는 점프스케어와 큰 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요.</p>
+      <p class="note-box note-box--red game-intro__warn" id="game-warn-msg">이 게임에는 점프스케어와 큰 소리, 배경 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요. 아이폰은 무음 모드를 꺼야 소리가 나요.</p>
       <div class="game-intro__actions">
         <button type="button" class="btn btn--primary btn--lg" id="game-start" disabled>시작하기</button>
         <button type="button" class="btn btn--ghost" id="game-start-calm" disabled>점프스케어 없이 하기</button>
@@ -74,6 +74,7 @@
       <header class="game-chat__head">
         <p class="game-chat__room" id="game-room"></p>
         <div class="game-candles" id="game-candles" role="img"></div>
+        <button type="button" class="btn btn--text btn--sm game-chat__sound" id="game-sound" aria-pressed="false">소리 끄기</button>
         <button type="button" class="game-chat__quit" id="game-quit" aria-label="그만하고 캐릭터 고르기로">×</button>
       </header>
       <p class="game-debug" id="game-debug" hidden></p>
@@ -86,6 +87,7 @@
 
 <script src="js/auth.js"></script>
 <script src="js/effects.js"></script>
+<script src="js/game-audio.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

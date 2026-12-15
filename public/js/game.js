@@ -58,6 +58,8 @@
 
   /* ---------- 채팅 화면 ---------- */
   function paintStatus() {
+    // 배경 소리 긴장도: 원한이 높을수록 울림이 거칠어지고, 50부터 심장 박동 (game-audio.js)
+    if (window.GameAudio && state) GameAudio.setTension(state.rage / 100);
     candlesBox.textContent = '';
     for (let i = 0; i < data.start.candles; i += 1) {
       const c = el('span', 'game-candle' + (i < state.candles ? ' is-lit' : ''));
@@ -104,9 +106,10 @@
       const tick = () => {
         i += 1;
         node.textContent = text.slice(0, i);
+        const ch = text.charAt(i - 1);
+        if (window.GameAudio) GameAudio.key('keyboard', ch);   // 귀신이 자판을 두드리는 소리 (game-audio.js)
         if (i % 8 === 0) scrollDown();
         if (i >= text.length) { finish(); return; }
-        const ch = text.charAt(i - 1);
         timer = setTimeout(tick, '.…?!,'.includes(ch) ? 220 : 45);
       };
       tick();
@@ -152,6 +155,7 @@
     show('chat');
     // 대화 중에는 휴대폰에서 사이트 메뉴를 숨기고 채팅 화면을 한 화면에 꽉 채움 (style.css 의 game-playing)
     document.body.classList.add('game-playing');
+    if (window.GameAudio) GameAudio.start('school');
     screens.chat.scrollIntoView({ block: 'start' });
     paintStatus();
     (async () => {
@@ -205,6 +209,8 @@
     state.rage = Math.max(0, state.rage + c.rage);
     state.candles -= 1;
     if (c.rage > 0 && (!state.worst || c.rage >= state.worst.rage)) state.worst = c;
+    // 함정 선택지를 고르면 효과음 (세게 나가기는 최주연 쪽 정답일 수 있어서 소리를 내지 않음)
+    if (c.kind === '함정' && window.GameAudio) GameAudio.sfx(c.rage >= 30 ? 'wrongBig' : 'wrong');
     paintStatus();
     await sleep(500);
     await sayAll(c.reaction);
@@ -238,13 +244,14 @@
 
   const again = () => startRoute(routeKey);
   const other = () => startRoute(routeKey === 'junwoo' ? 'juyeon' : 'junwoo');
-  const toSelect = () => { document.body.classList.remove('game-playing'); show('select'); };
+  const toSelect = () => { if (window.GameAudio) GameAudio.stop(); document.body.classList.remove('game-playing'); show('select'); };
 
   async function win() {
     const lowRage = state.rage < 40;
     const ending = (lowRage || !route.endings.winHighRage) ? route.endings.win : route.endings.winHighRage;
     await sayAll(ending.lines);
     store.set(data.id + ':cleared:' + routeKey, '1');
+    if (window.GameAudio) { GameAudio.setTension(0); GameAudio.stop(4); }
     endPanel('win', ending.badge, ending.message + ' 2단계는 아직 준비 중이에요.', [
       ['다른 캐릭터로 하기', other, true],
       ['처음부터 다시', again, false]
@@ -253,6 +260,7 @@
 
   async function dawn() {
     await sayAll(route.endings.dawn.lines);
+    if (window.GameAudio) GameAudio.stop(3);
     endPanel('dawn', '새벽', route.endings.dawn.message, [
       ['처음부터 다시', again, true],
       ['캐릭터 다시 고르기', toSelect, false]
@@ -262,6 +270,7 @@
   async function gameOver(snapshot) {
     const over = route.endings.over;
     await sayAll(over.last);
+    if (window.GameAudio) GameAudio.stop(0.15);
     await sleep(300);
     if (jumpscareOn && window.HorrorFX && HorrorFX.isFxOn()) {
       // 연출 엔진의 점프스케어: 사진은 jumpscares.json 의 id (없으면 엔진이 고른 사진)
@@ -294,6 +303,7 @@
     state.turn = snapshot.turn;
     state.flags = snapshot.flags;
     state.usedContinue = true;
+    if (window.GameAudio) GameAudio.start('school');
     log.append(el('p', 'game-narration game-narration--system', '— 꺼졌던 촛불 하나가 다시 켜졌어요 —'));
     playTurn();
   }
@@ -305,14 +315,17 @@
   $('#game-start').addEventListener('click', () => {
     jumpscareOn = true;
     if (window.HorrorFX) HorrorFX.enableSound();   // 이 클릭이 소리 허용 역할
+    if (window.GameAudio) GameAudio.unlock();
     show('select');
   });
   $('#game-start-calm').addEventListener('click', () => {
     jumpscareOn = false;
+    if (window.GameAudio) GameAudio.unlock();   // 점프스케어 없이 해도 배경 소리는 남김
     show('select');
   });
   root.querySelectorAll('[data-route]').forEach((b) => b.addEventListener('click', () => startRoute(b.dataset.route)));
   $('#game-quit').addEventListener('click', toSelect);
+  if (window.GameAudio) GameAudio.bindToggle($('#game-sound'));
 
   fetch('/games/yeonhwa.json')
     .then((r) => { if (!r.ok) throw new Error('load'); return r.json(); })
