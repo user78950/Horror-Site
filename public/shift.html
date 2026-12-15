@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수칙을 지켜라 · 24시 편의점 · 심야 archive</title>
+  <!-- 검색·공유 미리보기. {{ORIGIN}} 은 서버(lib/pages.js)가 사이트 주소로 채워요 -->
+  <meta name="description" content="편의점 야간 근무 첫날, 서랍 밑에서 찾은 근무 수칙만 믿고 아침 6시까지 버텨 보세요. 사건마다 수칙을 깨지 않는 행동을 고르고, 수칙 속 가짜 하나를 찾아내야 해요.">
+  <link rel="canonical" href="{{ORIGIN}}/shift.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="심야 archive">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="수칙을 지켜라 · 24시 편의점 · 심야 archive">
+  <meta property="og:description" content="편의점 야간 근무 첫날, 서랍 밑에서 찾은 근무 수칙만 믿고 아침 6시까지 버텨 보세요. 사건마다 수칙을 깨지 않는 행동을 고르고, 수칙 속 가짜 하나를 찾아내야 해요.">
+  <meta property="og:url" content="{{ORIGIN}}/shift.html">
+  <meta property="og:image" content="{{ORIGIN}}/images/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="game-page">
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="index.html" class="logo">
+      <svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#ff2a4b" stroke-width="1.6" aria-hidden="true"><circle cx="15" cy="15" r="13"/><path d="M15 3 L22 25 L4 11 H26 L8 25 Z"/><circle cx="15" cy="15" r="2.4" fill="#ff2a4b"/></svg>
+      <span class="logo__name">심야 <span class="logo__en">archive</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">실시간 괴담</a>
+      <a href="index.html?tab=hof">명예의 전당</a>
+      <a href="index.html?tab=intl">해외 번역 썰</a>
+      <a href="index.html?tab=real">창작/실화 괴담</a>
+      <a href="movies.html">공포영화 랭킹</a>
+    </nav>
+    <div class="header-actions">
+      <a href="write.html" class="btn btn--primary">괴담 작성</a>
+      <div class="user" data-auth-slot></div>
+    </div>
+  </div>
+</header>
+
+<main class="container page shift-wrap">
+  <div id="shift" class="shift">
+
+    <!-- 1. 시작 화면 -->
+    <section class="game-screen game-intro" id="shift-warn" aria-labelledby="shift-title">
+      <p class="game-intro__tag">나폴리탄 규칙 게임 · 시제품</p>
+      <h1 class="game-intro__title" id="shift-title">수칙을 지켜라 · 24시 편의점</h1>
+      <p class="game-intro__desc">편의점 야간 아르바이트 첫날, 계산대 서랍 밑에서 근무 수칙 한 장을 찾았어요. 사건이 일어날 때마다 수칙을 깨지 않는 행동을 골라 아침 6시까지 버텨 보세요. 수칙 중 하나는 가짜예요.</p>
+      <p class="muted game-intro__note" id="shift-record"></p>
+      <p class="note-box note-box--red game-intro__warn" id="shift-warn-msg">이 게임에는 점프스케어와 큰 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요.</p>
+      <div class="game-intro__actions">
+        <button type="button" class="btn btn--primary btn--lg" id="shift-start" disabled>근무 시작</button>
+        <button type="button" class="btn btn--ghost" id="shift-start-calm" disabled>점프스케어 없이 하기</button>
+      </div>
+      <p class="muted game-intro__note">원작 괴담: 「[나폴리탄] 24시 편의점 야간 근무자 수칙」</p>
+    </section>
+
+    <!-- 2. 근무 화면: 채팅 + 수칙 종이 -->
+    <section class="game-screen shift-play" id="shift-play" hidden aria-label="야간 근무">
+      <div class="game-chat shift-chat" id="shift-chat">
+        <header class="game-chat__head">
+          <p class="game-chat__room" id="shift-time"></p>
+          <div class="shift-lamps" id="shift-lamps" role="img"></div>
+          <button type="button" class="btn btn--ghost btn--sm shift-paper-toggle" id="shift-paper-toggle" aria-controls="shift-paper" aria-expanded="false">수칙 보기</button>
+          <button type="button" class="game-chat__quit" id="shift-quit" aria-label="그만하고 처음 화면으로">×</button>
+        </header>
+        <p class="game-debug" id="shift-debug" hidden></p>
+        <div class="game-log" id="shift-log" aria-live="polite"></div>
+        <div class="game-choices" id="shift-choices"></div>
+      </div>
+      <aside class="shift-paper" id="shift-paper" aria-label="야간 근무자 수칙"></aside>
+    </section>
+
+  </div>
+</main>
+
+<script src="js/auth.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/shift.js"></script>
+</body>
+</html>

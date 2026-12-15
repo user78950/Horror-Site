@@ -1310,3 +1310,98 @@ body.void-reading .fx-unit:hover .fx-replay, body.void-reading .fx-replay:focus-
 .fx-preview-toggle { min-height: 34px; font-size: 13px; white-space: nowrap; }
 .fx-menu__head .fx-preview-toggle { margin-left: auto; }
 .fx-remote__body .fx-preview-toggle { width: 100%; }
+
+/* =========================================================
+   탈출 게임 (game.html, game.js): 채팅방 모양, 휴대폰 세로 기준
+   ========================================================= */
+.game-wrap { max-width: 520px !important; }
+.game { display: flex; flex-direction: column; }
+.game-screen[hidden] { display: none; }
+.game-intro { display: flex; flex-direction: column; gap: 16px; padding: 28px 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-card); }
+.game-intro__tag { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--blood-text); }
+.game-intro__title { font-family: var(--font-head); font-weight: 900; font-size: 30px; line-height: 1.3; }
+.game-intro__desc { font-size: 15px; line-height: 1.75; color: var(--text-soft); }
+.game-intro__actions { display: flex; flex-direction: column; gap: 10px; }
+.game-intro__note { font-size: 13px; }
+.game-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.game-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-raised); color: var(--text); cursor: pointer; font: inherit; }
+.game-pick:hover, .game-pick:focus-visible { border-color: var(--blood); }
+.game-pick__name { font-family: var(--font-head); font-weight: 700; font-size: 22px; }
+.game-pick__done { font-size: 12px; color: var(--blood-text); }
+
+.game-chat { display: flex; flex-direction: column; height: min(760px, calc(100vh - 180px)); min-height: 420px; border: 1px solid var(--line); border-radius: var(--r-lg); background: #0b0b0e; overflow: hidden; position: relative; }
+.game-chat__head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.game-chat__room { flex: 1 1 auto; font-weight: 700; font-size: 15px; }
+.game-chat__quit { border: 0; background: none; color: var(--text-muted); font-size: 22px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+.game-candles { display: flex; gap: 6px; }
+.game-candle { width: 8px; height: 14px; border-radius: 4px 4px 2px 2px; border: 1px solid rgba(148, 163, 184, 0.35); }
+.game-candle.is-lit { background: #ffb547; border-color: #ffb547; box-shadow: 0 0 8px rgba(255, 181, 71, 0.6); animation: game-candle 2.4s ease-in-out infinite; }
+@keyframes game-candle { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+.game-debug { padding: 6px 16px; font-family: var(--font-mono); font-size: 12px; color: #b8f7d4; background: rgba(120, 255, 190, 0.06); border-bottom: 1px solid var(--line); }
+.game-log { flex: 1 1 auto; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: default; scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.3) transparent; }
+.game-narration { align-self: center; max-width: 90%; text-align: center; font-size: 13px; line-height: 1.7; color: var(--text-muted); animation: game-fade .6s ease both; }
+.game-narration--system { color: #ffb547; }
+.game-msg { display: flex; flex-direction: column; gap: 4px; max-width: 82%; animation: game-fade .3s ease both; }
+.game-msg--ghost { align-self: flex-start; }
+.game-msg--me { align-self: flex-end; align-items: flex-end; }
+.game-msg__name { font-size: 12px; color: var(--blood-text); }
+.game-bubble { padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.game-bubble--ghost { background: #1c1c24; border: 1px solid rgba(255, 42, 75, 0.25); border-top-left-radius: 4px; color: #f1f1f4; }
+.game-bubble--me { background: rgba(255, 42, 75, 0.16); border: 1px solid rgba(255, 42, 75, 0.45); border-top-right-radius: 4px; }
+@keyframes game-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.game-choices { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.game-choices:empty { display: none; }
+.game-choice { text-align: left; padding: 12px 14px; border: 1px solid rgba(255, 42, 75, 0.45); border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15px; line-height: 1.5; cursor: pointer; }
+.game-choice:hover, .game-choice:focus-visible { background: rgba(255, 42, 75, 0.1); }
+.game-choice__debug { font-family: var(--font-mono); font-size: 11px; color: #b8f7d4; }
+.game-end { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.game-end__title { font-family: var(--font-head); font-weight: 900; font-size: 22px; }
+.game-end--win .game-end__title { color: #ffb547; }
+.game-end--over .game-end__title { color: var(--blood-text); }
+.game-end__msg { font-size: 14px; color: var(--text-soft); }
+.game-end__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* 원한이 높을 때 살짝 흔들림 (깜빡임 없음) */
+.game-chat.is-trembling { animation: game-tremble .45s ease; }
+@keyframes game-tremble { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+/* 점프스케어 없이 하기: 게임 오버 때 천천히 어두워짐 */
+.game-chat::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1s ease; }
+.game-chat.is-dark::after { opacity: 0.92; }
+@media (max-width: 720px) {
+  .game-page .site-footer { display: none; }
+  /* 대화 중에는 메뉴·공지를 숨기고 채팅이 한 화면을 꽉 채움 */
+  body.game-playing .site-header, body.game-playing .site-notice { display: none; }
+  body.game-playing .game-wrap { padding-top: 8px !important; padding-bottom: 8px !important; }
+  body.game-playing .game-chat { height: calc(100vh - 16px); height: calc(100dvh - 16px); min-height: 0; border-radius: var(--r-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-candle.is-lit, .game-narration, .game-msg { animation: none; }
+  .game-chat.is-trembling { animation: none; }
+}
+
+/* =========================================================
+   나폴리탄 규칙 게임 「수칙을 지켜라」 (shift.html, shift.js)
+   채팅 모양은 탈출 게임(game-*)을 그대로 쓰고, 수칙 종이와 위험 표시만 더함
+   ========================================================= */
+.shift-wrap { max-width: 520px !important; }
+.shift { display: flex; flex-direction: column; }
+.shift-play { position: relative; }
+.shift-lamps { display: flex; gap: 5px; }
+.shift-lamp { width: 10px; height: 16px; border-radius: 3px; border: 1px solid rgba(148, 163, 184, 0.35); }
+.shift-lamp.is-on { background: #ffb547; border-color: #ffb547; box-shadow: 0 0 8px rgba(255, 181, 71, 0.55); }
+.shift-paper { display: none; padding: 20px 20px 24px; border-radius: 6px; background: #ece6d6; color: #2a2620; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); overflow-y: auto; }
+.shift-paper__title { font-weight: 700; font-size: 15px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(42, 38, 32, 0.25); }
+.shift-paper__rules { display: flex; flex-direction: column; gap: 9px; padding-left: 0; list-style: none; font-size: 13.5px; line-height: 1.6; }
+.shift-paper__num { font-weight: 700; }
+.shift-paper__note { margin-top: 14px; font-size: 15px; font-weight: 700; color: #b3122e; transform: rotate(-1.5deg); }
+.shift-paper__back { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(42, 38, 32, 0.35); font-size: 13.5px; line-height: 1.6; color: #4a443a; }
+.shift-paper__back-title { font-size: 12px; color: #7a7262; margin-bottom: 4px; }
+.shift-paper.is-new { outline: 2px solid #ffb547; outline-offset: 2px; }
+/* 휴대폰: "수칙 보기"를 누르면 채팅 위에 종이가 펼쳐짐 */
+.shift.is-paper-open .shift-paper { display: block; position: absolute; top: 56px; left: 10px; right: 10px; bottom: 10px; z-index: 5; }
+@media (min-width: 900px) {
+  .shift-wrap { max-width: 980px !important; }
+  .shift-play:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .shift-paper { display: block; position: sticky; top: 90px; max-height: min(760px, calc(100vh - 180px)); }
+  .shift-paper-toggle { display: none; }
+  .shift.is-paper-open .shift-paper { position: sticky; top: 90px; left: auto; right: auto; bottom: auto; }
+}

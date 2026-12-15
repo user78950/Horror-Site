@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>탈출 게임 · 폐교의 처녀귀신 · 심야 archive</title>
+  <!-- 검색·공유 미리보기. {{ORIGIN}} 은 서버(lib/pages.js)가 사이트 주소로 채워요 -->
+  <meta name="description" content="폐교에 갇힌 밤, 처녀귀신 연화와 채팅으로 심리전을 벌여 탈출해 보세요. 고르는 말에 따라 연화의 마음과 원한이 달라지고, 너무 몰아붙이면 점프스케어가 기다려요.">
+  <link rel="canonical" href="{{ORIGIN}}/game.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="심야 archive">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="탈출 게임 · 폐교의 처녀귀신 · 심야 archive">
+  <meta property="og:description" content="폐교에 갇힌 밤, 처녀귀신 연화와 채팅으로 심리전을 벌여 탈출해 보세요. 고르는 말에 따라 연화의 마음과 원한이 달라지고, 너무 몰아붙이면 점프스케어가 기다려요.">
+  <meta property="og:url" content="{{ORIGIN}}/game.html">
+  <meta property="og:image" content="{{ORIGIN}}/images/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="game-page">
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="index.html" class="logo">
+      <svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#ff2a4b" stroke-width="1.6" aria-hidden="true"><circle cx="15" cy="15" r="13"/><path d="M15 3 L22 25 L4 11 H26 L8 25 Z"/><circle cx="15" cy="15" r="2.4" fill="#ff2a4b"/></svg>
+      <span class="logo__name">심야 <span class="logo__en">archive</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">실시간 괴담</a>
+      <a href="index.html?tab=hof">명예의 전당</a>
+      <a href="index.html?tab=intl">해외 번역 썰</a>
+      <a href="index.html?tab=real">창작/실화 괴담</a>
+      <a href="movies.html">공포영화 랭킹</a>
+    </nav>
+    <div class="header-actions">
+      <a href="write.html" class="btn btn--primary">괴담 작성</a>
+      <div class="user" data-auth-slot></div>
+    </div>
+  </div>
+</header>
+
+<main class="container page game-wrap">
+  <div id="game" class="game">
+
+    <!-- 1. 경고 화면 -->
+    <section class="game-screen game-intro" id="game-warn" aria-labelledby="game-title">
+      <p class="game-intro__tag">탈출 게임 · 시제품</p>
+      <h1 class="game-intro__title" id="game-title">폐교의 처녀귀신</h1>
+      <p class="game-intro__desc">수학여행 담력 테스트로 들어온 폐교에서 처녀귀신 「연화」를 만났어요. 고르는 말에 따라 연화의 마음과 원한이 달라져요. 촛불 일곱 개가 다 꺼지기 전에 탈출하세요.</p>
+      <p class="note-box note-box--red game-intro__warn" id="game-warn-msg">이 게임에는 점프스케어와 큰 소리가 있어요. 이어폰을 끼고 하면 더 오싹해요.</p>
+      <div class="game-intro__actions">
+        <button type="button" class="btn btn--primary btn--lg" id="game-start" disabled>시작하기</button>
+        <button type="button" class="btn btn--ghost" id="game-start-calm" disabled>점프스케어 없이 하기</button>
+      </div>
+    </section>
+
+    <!-- 2. 캐릭터 고르기 -->
+    <section class="game-screen game-intro" id="game-select" hidden aria-labelledby="game-select-title">
+      <h2 class="game-intro__title" id="game-select-title">누구로 폐교에 들어갈까요?</h2>
+      <div class="game-picks">
+        <button type="button" class="game-pick" data-route="junwoo"><span class="game-pick__name">이준우</span></button>
+        <button type="button" class="game-pick" data-route="juyeon"><span class="game-pick__name">최주연</span></button>
+      </div>
+      <p class="muted game-intro__note">고른 사람에 따라 연화가 전혀 다르게 대해요. 한 번 탈출했다면 다른 사람으로도 해 보세요.</p>
+    </section>
+
+    <!-- 3. 채팅 화면 -->
+    <section class="game-screen game-chat" id="game-chat" hidden aria-label="연화와의 대화">
+      <header class="game-chat__head">
+        <p class="game-chat__room" id="game-room"></p>
+        <div class="game-candles" id="game-candles" role="img"></div>
+        <button type="button" class="game-chat__quit" id="game-quit" aria-label="그만하고 캐릭터 고르기로">×</button>
+      </header>
+      <p class="game-debug" id="game-debug" hidden></p>
+      <div class="game-log" id="game-log" aria-live="polite"></div>
+      <div class="game-choices" id="game-choices"></div>
+    </section>
+
+  </div>
+</main>
+
+<script src="js/auth.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
