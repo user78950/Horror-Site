@@ -86,6 +86,8 @@ router.get('/stats', requireAdmin, (req, res) => {
   res.json({
     weeks: weeks.reverse(),                 // 최근 주가 맨 위
     totals: { members, activeEver, writersEver, silent: members - activeEver },
+    // 첫 화면 「저도 기다려요」 숫자 (routes/stats.js). 누가 눌렀는지는 저장하지 않아요
+    waiting: Object.fromEntries(db.prepare('SELECT key, count FROM waitlist_counts').all().map((r) => [r.key, r.count])),
     generatedAt: new Date(now).toISOString()
   });
 });

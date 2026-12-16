@@ -1,7 +1,7 @@
 /* =========================================================
    심야 archive — 괴담 글 쓰기·보기·수정·삭제 (posts.js)
    서버의 /api/posts 와 주고받습니다.
-     - index.html : "새로 올라온 괴담" 목록
+     - archive.html : "새로 올라온 괴담" 목록 (괴담 아카이브)
      - post.html  : 글 보기 + 수정·삭제 버튼
      - write.html : 새 글 쓰기 / ?id=번호 로 열면 수정 / ?draft=번호 로 열면 임시 저장 글 이어 쓰기
    ========================================================= */
@@ -70,7 +70,7 @@
   }
 
   /* =========================================================
-     index.html — 새로 올라온 괴담
+     archive.html — 새로 올라온 괴담 (괴담 아카이브)
      ========================================================= */
   const live = $('#feed-live');
   if (live) {
@@ -169,7 +169,7 @@
         hero.textContent = '';
         if (!p) {
           hero.append(el('p', 'home-hero__label', '아직 조용한 밤이에요'));
-          hero.append(el('h1', 'home-hero__title', '첫 번째 괴담의 주인공이 되어 주세요'));
+          hero.append(el('h2', 'home-hero__title', '첫 번째 괴담의 주인공이 되어 주세요'));
           hero.append(el('p', 'home-hero__excerpt', '직접 겪은 이야기도, 지어낸 이야기도 좋아요. 연출을 넣으면 더 오싹해져요.'));
           const go = el('a', 'btn btn--primary btn--lg', '첫 괴담 쓰기');
           go.href = 'write.html';
@@ -181,7 +181,7 @@
         chips.append(el('span', 'chip ' + (CATEGORY_CHIP[p.category] || ''), CATEGORY[p.category] || '괴담'));
         if (p.effectsCount) chips.append(el('span', 'chip chip--amber', '연출 ' + p.effectsCount + '개'));
         if (p.warnings.includes('faint')) chips.append(el('span', 'chip chip--outline-amber', '심약자 주의'));
-        const h = el('h1', 'home-hero__title');
+        const h = el('h2', 'home-hero__title');
         const a = el('a', '', p.title);
         a.href = '/post/' + p.id;
         h.append(a);
@@ -529,7 +529,7 @@
         const btn = $('#post-delete');
         btn.disabled = true;
         api('DELETE', '/api/posts/' + id)
-          .then(() => { location.href = 'index.html?deleted=1'; })
+          .then(() => { location.href = 'archive.html?deleted=1'; })
           .catch((err) => { btn.disabled = false; alert(err.message); });
       });
     }

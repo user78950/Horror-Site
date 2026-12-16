@@ -541,6 +541,8 @@
       $('#shift-place').textContent = data.chapter || data.place;
       paintIntroArchiveButton();
       ['#shift-start', '#shift-start-calm', '#shift-open-archive'].forEach((s) => { $(s).disabled = false; });
+      // 사이트 메뉴 「내 도감」(shift.html?view=archive)으로 들어오면 엔딩 도감을 바로 보여 줌
+      if (new URLSearchParams(location.search).get('view') === 'archive') { paintArchive(); show('archive'); }
     })
     .catch(() => { $('#shift-warn-msg').textContent = '게임을 불러오지 못했어요. 새로고침해 주세요.'; });
 })();

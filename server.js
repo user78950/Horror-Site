@@ -75,6 +75,9 @@ app.get('/sitemap.xml', (req, res) => {
   const posts = db.prepare('SELECT id, COALESCE(updated_at, created_at) AS t FROM posts ORDER BY id DESC LIMIT 45000').all();   // 한 파일 최대 5만 개
   const lines = [
     url('/', latest),
+    url('/archive.html', latest),
+    url('/shift.html'),
+    url('/game.html'),
     url('/movies.html'),
     url('/guidelines.html'),
     url('/privacy.html'),
@@ -87,6 +90,11 @@ app.get('/sitemap.xml', (req, res) => {
 app.get(['/', '/:name.html'], (req, res, next) => {
   const name = req.params.name || 'index';
   if (!/^[a-z]+$/.test(name) || !pages.PAGES.has(name)) return next();
+  // 예전 첫 화면 주소(index.html?tab=hof 같은 글 목록)는 글 목록이 옮겨 간 괴담 아카이브로 보냄
+  if (name === 'index' && (req.query.tab || req.query.deleted)) {
+    const q = req.originalUrl.indexOf('?');
+    return res.redirect(301, '/archive.html' + (q >= 0 ? req.originalUrl.slice(q) : ''));
+  }
   res.type('html').send(pages.render(name + '.html', req));
 });
 

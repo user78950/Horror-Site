@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>심야 archive · 실시간 괴담</title>
+  <title>심야 archive · 직접 골라서 살아남는 괴담</title>
   <!-- 구글 서치 콘솔 소유 확인용. 지우면 소유 확인이 풀리니 그대로 두세요 -->
   <meta name="google-site-verification" content="wQiCy1D2GfOL500RrLmu4veLx-XxzDh3t7OfTn8G_ow">
   <!-- 네이버 서치어드바이저 소유 확인용. 지우면 소유 확인이 풀리니 그대로 두세요 -->
   <meta name="naver-site-verification" content="edcac083ebb53cd17c93406028fd70f17c9d8f44">
   <!-- 검색·공유 미리보기. {{ORIGIN}} 은 서버(lib/pages.js)가 사이트 주소로 채워요 -->
-  <meta name="description" content="회원들이 직접 쓴 괴담과 실화 썰, 해외 번역 괴담을 읽고 소름을 눌러 베스트를 뽑아요. 효과음과 화면 연출이 들어간 무서운 이야기도 함께 즐겨 보세요.">
+  <meta name="description" content="직접 골라서 살아남는 괴담 시리즈예요. 편의점 야간 근무 수칙을 지키며 아침까지 버티고, 엔딩을 모아 보세요. 회원들이 쓴 괴담 아카이브도 함께 읽을 수 있어요.">
   <link rel="canonical" href="{{ORIGIN}}/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="심야 archive">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="심야 archive · 실시간 괴담">
-  <meta property="og:description" content="회원들이 직접 쓴 괴담과 실화 썰, 해외 번역 괴담을 읽고 소름을 눌러 베스트를 뽑아요. 효과음과 화면 연출이 들어간 무서운 이야기도 함께 즐겨 보세요.">
+  <meta property="og:title" content="심야 archive · 직접 골라서 살아남는 괴담">
+  <meta property="og:description" content="직접 골라서 살아남는 괴담 시리즈예요. 편의점 야간 근무 수칙을 지키며 아침까지 버티고, 엔딩을 모아 보세요. 회원들이 쓴 괴담 아카이브도 함께 읽을 수 있어요.">
   <meta property="og:url" content="{{ORIGIN}}/">
   <meta property="og:image" content="{{ORIGIN}}/images/og-default.png">
   <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="home-page">
 
 <header class="site-header">
   <div class="container site-header__inner">
@@ -35,122 +35,118 @@
       <span class="logo__name">심야 <span class="logo__en">archive</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="index.html" aria-current="page">실시간 괴담</a>
-      <a href="index.html?tab=hof">명예의 전당</a>
-      <a href="index.html?tab=intl">해외 번역 썰</a>
-      <a href="index.html?tab=real">창작/실화 괴담</a>
-      <a href="movies.html">공포영화 랭킹</a>
+      <a href="index.html" aria-current="page"><svg class="nav__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg><span>시리즈</span></a>
+      <a href="archive.html"><svg class="nav__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg><span>괴담 아카이브</span></a>
+      <a href="write.html"><svg class="nav__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>괴담 투고</span></a>
+      <a href="shift.html?view=archive"><svg class="nav__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg><span>내 도감</span></a>
     </nav>
-    <form class="search" role="search" action="index.html">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20 L16 16"/></svg>
-      <label for="site-search" class="sr-only">괴담이나 영화 검색</label>
-      <input id="site-search" name="q" type="search" placeholder="소름 돋는 괴담이나 영화를 검색!">
-    </form>
     <div class="header-actions">
-      <a href="write.html" class="btn btn--primary">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20 L8 19 L19 8 L16 5 L5 16 Z"/></svg>
-        괴담 작성
-      </a>
       <div class="user" data-auth-slot></div>
     </div>
   </div>
 </header>
 
-<main class="container page">
+<!-- 1. 대표 시리즈: 배경 그림 위에 「근무 시작」 하나만 크게 -->
+<section class="home-stage" id="home-hero" aria-labelledby="home-title">
+  <div class="container home-stage__inner">
+    <div class="home-stage__copy">
+      <p class="home-kicker">직접 골라서 살아남는 괴담 · 제1장</p>
+      <h1 class="home-stage__title" id="home-title">수칙을 지켜라<br>24시 편의점</h1>
+      <p class="home-stage__desc">야간 근무 첫날, 계산대 서랍 밑에서 수칙 한 장을 찾았어요. 사건마다 수칙을 깨지 않는 행동을 골라 아침 6시까지 버텨 보세요. 수칙 중 하나는 가짜예요.</p>
+      <div class="home-stage__actions">
+        <a href="shift.html" class="btn btn--primary btn--lg home-stage__start">근무 시작
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#series" class="btn btn--ghost btn--lg">시리즈 둘러보기</a>
+      </div>
+      <p class="home-stage__meta">엔딩 11개 · 로그인 없이 바로 · 배경 소리 있음</p>
+    </div>
+    <a href="shift.html?view=archive" class="home-dex" aria-label="내 엔딩 도감 보기">
+      <span class="home-dex__label">내 엔딩 도감</span>
+      <span class="home-dex__count"><strong id="home-dex-got">0</strong> / <span id="home-dex-total">11</span></span>
+      <span class="home-dex__bar"><span id="home-dex-fill"></span></span>
+      <span class="home-dex__text" id="home-dex-text">아직 아무 결말도 보지 않았어요. 첫 근무를 시작해 보세요.</span>
+    </a>
+  </div>
+</section>
 
-  <!-- 오늘 밤 명예의 전당 1위: posts.js 가 실제 베스트(없으면 가장 인기 있는 글)로 채움 -->
-  <section class="home-hero" id="home-hero" aria-label="오늘 밤의 괴담">
-    <p class="muted">불러오는 중…</p>
+<main class="container page home-main">
+
+  <!-- 2. 시리즈 -->
+  <section class="home-section" id="series" aria-labelledby="series-title">
+    <div class="home-section__head">
+      <h2 class="home-section__title" id="series-title">시리즈</h2>
+      <p class="muted">직접 골라서 살아남는 괴담이에요</p>
+    </div>
+    <div class="series-grid">
+      <article class="series-card series-card--hot">
+        <div class="series-card__thumb series-card__thumb--store" aria-hidden="true"></div>
+        <div class="series-card__body">
+          <p class="series-card__tag">나폴리탄 · 제1장 · 지금 할 수 있어요</p>
+          <h3 class="series-card__title">수칙을 지켜라 · 24시 편의점</h3>
+          <p class="series-card__desc">수칙 한 장만 믿고 아침 6시까지 버티기. 엔딩 11개.</p>
+          <a href="shift.html" class="btn btn--primary series-card__btn">근무 시작</a>
+        </div>
+      </article>
+      <article class="series-card">
+        <div class="series-card__thumb series-card__thumb--hall" aria-hidden="true"></div>
+        <div class="series-card__body">
+          <p class="series-card__tag">채팅 심리전 · 지금 할 수 있어요</p>
+          <h3 class="series-card__title">폐교의 처녀귀신</h3>
+          <p class="series-card__desc">당신의 언변으로 귀신을 몰아내세요 !</p>
+          <a href="game.html" class="btn btn--ghost series-card__btn">채팅 시작</a>
+        </div>
+      </article>
+      <article class="series-card series-card--soon">
+        <div class="series-card__thumb series-card__thumb--soon"><span>준비 중</span></div>
+        <div class="series-card__body">
+          <p class="series-card__tag series-card__tag--soon">나폴리탄 · 제2장</p>
+          <h3 class="series-card__title">472번 심야버스</h3>
+          <p class="series-card__desc">기다리는 분이 많으면 먼저 만들어요.</p>
+          <button type="button" class="btn series-card__btn series-wait" id="home-wait" data-wait="shift-bus" aria-pressed="false">저도 기다려요</button>
+          <p class="series-card__note" id="home-wait-msg" role="status"></p>
+        </div>
+      </article>
+    </div>
   </section>
 
-  <!-- 분류 탭 + 정렬 -->
-  <div class="filter-bar">
-    <div class="filter-bar__group" role="tablist" aria-label="괴담 분류" data-toggle-group="selected">
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="true" data-tab="all">전체 보기</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="hot">실시간 인기</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="hof">명예의 전당</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="intl">해외 번역 (Reddit/2ch)</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="real">국내 실화 썰</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="novel">창작 단편</button>
-      <button type="button" class="toggle toggle--flat toggle--solid" role="tab" aria-selected="false" data-tab="film">공포 영화</button>
+  <!-- 3. 괴담 아카이브: 게시판 목록 대신 고른 글 몇 편만 (home.js 가 채움) -->
+  <section class="home-section" aria-labelledby="picks-title">
+    <div class="home-section__head">
+      <h2 class="home-section__title" id="picks-title">괴담 아카이브 <span class="home-section__sub">· 지금 소름 돋는 글</span></h2>
+      <a href="archive.html" class="home-section__more">아카이브 전체 보기 →</a>
     </div>
-    <div class="filter-bar__group" data-toggle-group="pressed">
-      <span class="filter-bar__label">정렬:</span>
-      <button type="button" class="toggle toggle--flat toggle--quiet mono" aria-pressed="false" data-sort="hot">소름 많은순</button>
-      <button type="button" class="toggle toggle--flat toggle--quiet mono" aria-pressed="true" data-sort="new">최신순</button>
-      <button type="button" class="toggle toggle--flat toggle--quiet mono" aria-pressed="false" data-sort="comments">댓글순</button>
+    <div class="pick-grid" id="home-picks" aria-live="polite">
+      <p class="muted">불러오는 중…</p>
     </div>
-  </div>
+  </section>
 
-  <div class="layout">
-
-    <!-- 괴담 피드 -->
-    <section class="layout__main" aria-label="괴담 피드">
-
-      <!-- 서버(DB)에 저장된 진짜 괴담 목록: posts.js 가 채움 -->
-      <section class="feed-live" id="feed-live" aria-label="새로 올라온 괴담">
-        <div class="feed-live__head">
-          <h2 class="panel__title">새로 올라온 괴담</h2>
-          <a href="write.html" class="btn btn--ghost btn--sm">+ 괴담 쓰기</a>
-        </div>
-        <p class="note-box note-box--amber" id="feed-live-note" role="status" hidden></p>
-        <div class="feed-live__list" id="feed-live-list" aria-live="polite">
-          <p class="muted">불러오는 중…</p>
-        </div>
-      </section>
-
-    </section>
-
-    <!-- 사이드바 -->
-    <aside class="layout__side" aria-label="사이드바">
-
-      <section class="panel">
-        <div class="panel__head">
-          <h2 class="panel__title">진짜 무서운 영화 TOP 5</h2>
-          <span class="panel__meta">매니아 무서움 점수</span>
-        </div>
-        <ol class="rank-list" id="home-top-movies">
-          <li class="muted" style="font-size: 13px">불러오는 중…</li>
-        </ol>
-        <a href="movies.html" class="btn btn--ghost btn--sm">내 인생 공포영화 투표하기</a>
-      </section>
-
-      <section class="panel">
-        <div class="panel__head">
-          <h2 class="panel__title">주간 스토리텔러 랭킹</h2>
-          <span class="panel__meta amber">최근 7일 받은 소름</span>
-        </div>
-        <ol class="rank-list" id="home-tellers">
-          <li class="muted" style="font-size: 13px">불러오는 중…</li>
-        </ol>
-      </section>
-
-      <section class="panel">
-        <div class="panel__head">
-          <h2 class="panel__title">시간대별 소름 발생량</h2>
-          <span class="panel__meta blood" id="home-peak"></span>
-        </div>
-        <div id="home-hourly" aria-live="polite"><p class="muted" style="font-size: 13px">불러오는 중…</p></div>
-        <p class="muted" style="font-size: 11px">최근 7일 동안 소름이 눌린 시간 (한국 시간)</p>
-      </section>
-    </aside>
-  </div>
+  <!-- 4. 투고·공모 -->
+  <section class="join-grid" aria-label="투고와 공모">
+    <div class="join-card">
+      <p class="join-card__tag">투고</p>
+      <h2 class="join-card__title">괴담 투고</h2>
+      <p class="join-card__desc">직접 겪었거나 지어낸 괴담을 보내 주세요. 점프스케어 같은 연출도 넣을 수 있어요. 소름을 많이 받은 글은 아카이브에 오래 남고, 다음 시리즈의 원작 후보가 돼요.</p>
+      <a href="write.html" class="btn btn--ghost">괴담 쓰기</a>
+    </div>
+    <div class="join-card join-card--soon">
+      <p class="join-card__tag join-card__tag--soon">공모 · 준비 중</p>
+      <h2 class="join-card__title">수칙 한 줄 공모</h2>
+      <p class="join-card__desc">심야버스 기사가 지켜야 할 수칙을 한 줄씩 모아 제2장에 넣으려고 해요. 곧 열 테니 조금만 기다려 주세요.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__row">
       <div style="max-width: 520px; display: flex; flex-direction: column; gap: 8px">
-        <p class="site-footer__brand"><span class="logo__name">심야 <span class="logo__en">archive</span></span> <span class="chip chip--amber">공포 이야기 아카이브</span></p>
+        <p class="site-footer__brand"><span class="logo__name">심야 <span class="logo__en">archive</span></span> <span class="chip chip--amber">베타 기간 무료</span></p>
         <p>이곳의 괴담은 읽는 사람에 따라 불안감을 줄 수 있습니다. 무서운 이야기에 약하다면 밝은 곳에서 읽어 주세요.</p>
-      </div>
-      <div class="tracker">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2a4b" stroke-width="2" aria-hidden="true"><path d="M3 12 H7 L9 7 L12 17 L14 10 L15 12 H21"/></svg>
-        <div><p class="mono muted" style="font-size: 11px">WITCHING HOUR TRACKER</p><p>오늘 눌린 소름: <strong class="mono" id="home-today">0</strong></p></div>
       </div>
     </div>
     <div class="site-footer__row">
       <div class="site-footer__links">
+        <a href="movies.html">공포영화 랭킹</a>
         <a href="privacy.html">개인정보 처리방침</a>
         <a href="guidelines.html">커뮤니티 가이드라인</a>
         <a href="guidelines.html#report">신고 · 저작권 삭제 요청</a>
@@ -161,7 +157,6 @@
 </footer>
 
 <script src="js/auth.js"></script>
-<script src="js/app.js"></script>
-<script src="js/posts.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

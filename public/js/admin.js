@@ -144,7 +144,8 @@
         tile('전체 회원', fmt(t.members) + '명', '이번 주 새 회원 ' + fmt(cur.signups) + '명' + diff(cur.signups, prev.signups)),
         tile('한 번이라도 활동한 회원', fmt(t.activeEver) + '명', '전체의 ' + pct(t.activeEver, t.members) + ' (글·댓글·소름·영화 점수)'),
         tile('글을 써 본 회원', fmt(t.writersEver) + '명', '전체의 ' + pct(t.writersEver, t.members)),
-        tile('이번 주 새 글', fmt(cur.posts) + '편', '지난주 ' + fmt(prev.posts) + '편' + diff(cur.posts, prev.posts))
+        tile('이번 주 새 글', fmt(cur.posts) + '편', '지난주 ' + fmt(prev.posts) + '편' + diff(cur.posts, prev.posts)),
+        tile('제2장 「저도 기다려요」', fmt((data.waiting || {})['shift-bus'] || 0) + '번', '첫 화면 심야버스 카드에서 누른 수 (같은 곳에서는 12시간에 한 번)')
       );
 
       const hint = $('#growth-hint');

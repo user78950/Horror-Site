@@ -185,6 +185,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_drafts_user ON drafts (user_id, updated_at);
 `);
 
+// "저도 기다려요" 숫자: 다음 장(시리즈) 같은 준비 중인 콘텐츠를 기다리는 사람 수.
+// 누가 눌렀는지는 저장하지 않고 숫자만 세요 (개인정보 없음). 새 표라서 기존 데이터에는 영향이 없어요.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS waitlist_counts (
+    key         TEXT PRIMARY KEY,
+    count       INTEGER NOT NULL DEFAULT 0,
+    updated_at  TEXT    NOT NULL
+  );
+`);
+
 // 만료된 로그인 정리
 db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(new Date().toISOString());
 
