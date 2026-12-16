@@ -53,6 +53,9 @@
   let state = null;            // { goal, rage, candles, turn, flags, warnIndex, usedContinue, worst }
   let jumpscareOn = true;
   let skipTyping = null;       // 글자 타이핑을 건너뛰는 함수 (화면을 누르면)
+  // 판 번호: 그만하기(×)·다시 시작을 누르면 바뀌어서, 앞 판에서 돌던 대사·자판 소리가 바로 멈춤
+  let run = 0;
+  const stopRun = () => { run += 1; if (skipTyping) skipTyping(true); skipTyping = null; };
 
   const show = (name) => Object.keys(screens).forEach((k) => { screens[k].hidden = k !== name; });
 
@@ -86,7 +89,9 @@
       row.append(bubble);
       log.append(row);
       scrollDown();
+      const r = run;
       await typeInto(bubble, text);
+      if (r !== run) return;
       await sleep(250);
     } else {
       const p = el('p', 'game-narration', text);
@@ -97,13 +102,16 @@
   }
 
   function typeInto(node, text) {
+    const r = run;
     return new Promise((resolve) => {
       if (reducedMotion()) { node.textContent = text; resolve(); return; }
       let i = 0;
       let timer = null;
-      const finish = () => { clearTimeout(timer); node.textContent = text; skipTyping = null; scrollDown(); resolve(); };
+      // cancelled = true 이면 그만하기로 멈춘 것 (글자를 채우지 않고 조용히 끝냄)
+      const finish = (cancelled) => { clearTimeout(timer); if (!cancelled) { node.textContent = text; scrollDown(); } skipTyping = null; resolve(); };
       skipTyping = finish;
       const tick = () => {
+        if (r !== run) { finish(true); return; }
         i += 1;
         node.textContent = text.slice(0, i);
         const ch = text.charAt(i - 1);
@@ -117,7 +125,8 @@
   }
 
   async function sayAll(lines) {
-    for (const line of lines || []) await say(line);
+    const r = run;
+    for (const line of lines || []) { if (r !== run) return; await say(line); }
   }
 
   function playerSays(text) {
@@ -137,6 +146,8 @@
 
   /* ---------- 진행 ---------- */
   function startRoute(key) {
+    stopRun();
+    const r = run;
     routeKey = key;
     route = data.routes[key];
     state = {
@@ -161,11 +172,12 @@
     (async () => {
       await sayAll(data.intro);
       await sleep(400);
-      playTurn();
+      if (r === run) playTurn();
     })();
   }
 
   async function playTurn() {
+    const r = run;
     const turn = route.turns[state.turn];
     choicesBox.textContent = '';
     paintStatus();
@@ -181,6 +193,7 @@
     }
     await sayAll(turn.scene);
     await sayAll(turn.ghost);
+    if (r !== run) return;
     showChoices(turn);
   }
 
@@ -201,6 +214,7 @@
   }
 
   async function choose(c) {
+    const r = run;
     choicesBox.textContent = '';
     const snapshot = { goal: state.goal, rage: state.rage, candles: state.candles, turn: state.turn, flags: Object.assign({}, state.flags) };
     playerSays(c.text);
@@ -215,6 +229,7 @@
     await sleep(500);
     await sayAll(c.reaction);
     await sleep(300);
+    if (r !== run) return;
 
     // 판정 순서: 원한 → 목표 → 촛불
     if (state.rage >= 100) return gameOver(snapshot);
@@ -244,12 +259,14 @@
 
   const again = () => startRoute(routeKey);
   const other = () => startRoute(routeKey === 'junwoo' ? 'juyeon' : 'junwoo');
-  const toSelect = () => { if (window.GameAudio) GameAudio.stop(); document.body.classList.remove('game-playing'); show('select'); };
+  const toSelect = () => { stopRun(); if (window.GameAudio) GameAudio.stop(); document.body.classList.remove('game-playing'); show('select'); };
 
   async function win() {
     const lowRage = state.rage < 40;
     const ending = (lowRage || !route.endings.winHighRage) ? route.endings.win : route.endings.winHighRage;
+    const r = run;
     await sayAll(ending.lines);
+    if (r !== run) return;
     store.set(data.id + ':cleared:' + routeKey, '1');
     if (window.GameAudio) { GameAudio.setTension(0); GameAudio.stop(4); }
     endPanel('win', ending.badge, ending.message + ' 2단계는 아직 준비 중이에요.', [
@@ -259,7 +276,9 @@
   }
 
   async function dawn() {
+    const r = run;
     await sayAll(route.endings.dawn.lines);
+    if (r !== run) return;
     if (window.GameAudio) GameAudio.stop(3);
     endPanel('dawn', '새벽', route.endings.dawn.message, [
       ['처음부터 다시', again, true],
@@ -269,7 +288,9 @@
 
   async function gameOver(snapshot) {
     const over = route.endings.over;
+    const r = run;
     await sayAll(over.last);
+    if (r !== run) return;
     if (window.GameAudio) GameAudio.stop(0.15);
     await sleep(300);
     if (jumpscareOn && window.HorrorFX && HorrorFX.isFxOn()) {
@@ -285,6 +306,7 @@
       screens.chat.classList.remove('is-dark');
     }
     await sayAll(over.after);
+    if (r !== run) return;
     const hint = (state.worst && (state.worst.hint || data.defaultHints[state.worst.kind])) || '원한이 너무 커졌어요.';
     // 이어하기를 이미 썼다면 "처음부터 다시"가 주 버튼
     const buttons = [['처음부터 다시', again, state.usedContinue]];
@@ -297,6 +319,7 @@
   }
 
   function continueFrom(snapshot) {
+    stopRun();
     state.goal = snapshot.goal;
     state.rage = Math.min(snapshot.rage, data.continueRage);
     state.candles = snapshot.candles;
@@ -310,7 +333,7 @@
 
   /* ---------- 시작 ---------- */
   // 글자가 써지는 중에 채팅 화면을 누르면 바로 다 보이게
-  log.addEventListener('click', () => { if (skipTyping) skipTyping(); });
+  log.addEventListener('click', () => { if (skipTyping) skipTyping(false); });
 
   $('#game-start').addEventListener('click', () => {
     jumpscareOn = true;

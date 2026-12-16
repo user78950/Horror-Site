@@ -1,5 +1,5 @@
 {
-  "설명": "나폴리탄 규칙 게임 B 「수칙을 지켜라」 1일차 · 24시 편의점. 기획서의 'B 1일차 대본 초안'을 옮긴 것이에요. n = 내레이션, s/t = 말하는 사람/대사. result: ok(정답) / minor(위반, 위험 +1) / major(큰 위반, 위험 +2). rule = 어긴 수칙 번호(게임 오버 힌트용). next = 이어지는 사건, end = clear(클리어) / secret(숨은 클리어) / over(바로 실패). ifFlag 가 붙은 줄은 그 단서를 얻었을 때만 나와요. sfx = 그 사건이 시작될 때 나는 효과음(bell: 문 종소리, phone: 전화벨). 엔딩 도감: endings.clear/secret 와 endings.bad(어긴 수칙 번호 rule 마다 하나)가 도감 카드가 돼요. 게임 오버가 나면 마지막으로 어긴 수칙의 배드 엔딩이 열려요. title=엔딩 이름, log=결말 화면의 마지막 기록(도감 설명), hint=잠겨 있을 때 보이는 짧은 힌트.",
+  "설명": "나폴리탄 규칙 게임 B 「수칙을 지켜라」 1일차 · 24시 편의점. 기획서의 'B 1일차 대본 초안'을 옮긴 것이에요. n = 내레이션, s/t = 말하는 사람/대사. result: ok(정답) / minor(위반, 위험 +1) / major(큰 위반, 위험 +2). rule = 어긴 수칙 번호(게임 오버 힌트용). next = 이어지는 사건, end = clear(클리어) / secret(숨은 클리어) / over(바로 실패). ifFlag 가 붙은 줄은 그 단서를 얻었을 때만 나와요. sfx = 그 사건이 시작될 때 나는 효과음(bell: 문 종소리, phone: 전화벨). 엔딩 도감: endings.clear/secret 와 endings.bad(어긴 수칙 번호 rule 마다 하나)가 도감 카드가 돼요. 게임 오버가 나면 마지막으로 어긴 수칙의 배드 엔딩이 열려요. title=엔딩 이름, log=결말 화면의 마지막 기록(도감 설명), hint=잠겨 있을 때 보이는 짧은 힌트. 배드 엔딩마다 jumpImage(점프스케어 사진 id, jumpscares/jumpscares.json 에 적힌 것)와 bg(결말 화면 배경 그림 주소)를 따로 적을 수 있어요. 안 적으면 맨 위 jumpImage·badBg 를 써요.",
   "id": "shift-store",
   "title": "24시 편의점 · 1일차",
   "place": "24시 편의점",

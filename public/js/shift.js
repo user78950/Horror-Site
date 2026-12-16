@@ -1,6 +1,15 @@
 /* =========================================================
    심야 archive — 나폴리탄 규칙 게임 「수칙을 지켜라」 시제품 (shift.js)
-   shift.html 에서 씁니다. 대본은 public/games/shift-store.json 에 있어요.
+   shift.html 에서 씁니다. 대본은 public/games/ 의 JSON 파일에 있어요.
+   - shift.html          → 제1장 편의점 (shift-store.json)
+   - shift.html?game=bus → 제2장 심야버스 (shift-bus.json)
+
+   2장부터 쓰는 장치
+   - 수칙서 손상(damage): 사건이 시작될 때 수칙의 일부 단어가 번지거나(blur),
+     누군가 다른 글로 덧써요(rewrite). 번진 단어는 화면에도 코드에도 남기지 않아요
+     (복사해서 몰래 읽을 수 없게). 잔잔하게 모드에서는 첫 글자만 보여 줘요.
+   - 마지막 추리(deduce): 마지막 사건 뒤에 질문 하나. 맞히면 TRUE, 수칙을 한 번도
+     어기지 않고 맞히면 HIDDEN, 틀리면 NORMAL 엔딩이에요.
 
    규칙 (기획서와 같음)
    - 사건마다 행동을 고름: 정답(ok) / 위반(minor, 위험 +1) / 큰 위반(major, 위험 +2)
@@ -39,6 +48,10 @@
     set(k, v) { try { localStorage.setItem('game:' + k, v); } catch (e) { /* 저장 못 해도 게임은 계속 */ } }
   };
 
+  // 주소의 ?game= 값으로 고르는 대본 (정해 둔 이름만 허용)
+  const GAMES = { store: 'shift-store', bus: 'shift-bus' };
+  const gameKey = GAMES[new URLSearchParams(location.search).get('game')] ? new URLSearchParams(location.search).get('game') : 'store';
+
   const screens = { warn: $('#shift-warn'), archive: $('#shift-archive'), play: $('#shift-play') };
   const stage = screens.play;
   const log = $('#shift-log');
@@ -54,7 +67,11 @@
   let data = null;
   let state = null;          // { index, danger, flags, usedContinue, lastRule, lastHint, revealed, violations, time }
   let jumpscareOn = true;
+  const startTime = () => data.startTime || '23:58';
   let skipTyping = null;
+  // 판 번호: 그만하기(×)·다시 시작을 누르면 바뀌어서, 앞 판에서 돌던 대사·타자기 소리가 바로 멈춤
+  let run = 0;
+  const stopRun = () => { run += 1; if (skipTyping) skipTyping(true); skipTyping = null; };
   let archiveFilter = 'all';
 
   function show(name) {
@@ -72,9 +89,10 @@
       { key: 'clear', kind: 'good', label: e.clear.label, title: e.clear.title, desc: e.clear.desc, hint: e.clear.hint },
       { key: 'secret', kind: 'good', secret: true, label: e.secret.label, title: e.secret.title, desc: e.secret.desc, hint: e.secret.hint }
     ];
+    if (e.normal) list.push({ key: 'normal', kind: 'good', normal: true, label: e.normal.label, title: e.normal.title, desc: e.normal.desc, hint: e.normal.hint });
     e.bad.forEach((b, i) => list.push({
       key: 'bad-' + b.rule, kind: 'bad', rule: b.rule, label: 'BAD ENDING #' + String(i + 1).padStart(2, '0'),
-      title: b.title, desc: b.log, hint: b.hint
+      title: b.title, desc: b.log, hint: b.hint, bg: b.bg
     }));
     return list;
   }
@@ -98,11 +116,14 @@
     data.paper.rules.forEach((r) => {
       // 번호는 글자로 직접 붙임 (사이트 공통 스타일이 목록 번호를 숨기므로)
       const li = el('li', '');
-      li.append(el('span', 'shift-paper__num', r.n + '.'), ' ' + r.text);
+      li.append(el('span', 'shift-paper__num', r.n + '.'), ' ');
+      appendRuleText(li, r);
       ol.append(li);
     });
     paper.append(ol);
-    if (state && state.revealed) {
+    // 뒷면이 없는 수칙서는 손글씨 메모를 처음부터 보여 줌
+    if (!data.paper.back && data.paper.note) paper.append(el('p', 'shift-paper__note', data.paper.note));
+    if (state && state.revealed && data.paper.back) {
       paper.append(el('p', 'shift-paper__note', data.paper.note));
       const back = el('div', 'shift-paper__back');
       back.append(el('p', 'shift-paper__back-title', '— 종이 뒷면 —'));
@@ -110,8 +131,58 @@
       paper.append(back);
     }
   }
+  // 수칙 한 줄 그리기: 덧쓴 글이면 다른 잉크로, 번진 단어는 얼룩 글자로 바꿔서 넣음
+  function appendRuleText(li, r) {
+    const dmg = state && state.damage[r.n];
+    if (dmg && dmg.rewrite) {
+      li.append(el('span', 'shift-ink-other', dmg.rewrite));
+      return;
+    }
+    const blurs = (dmg && dmg.blur) || [];
+    let rest = r.text;
+    while (rest) {
+      // 남은 글에서 가장 먼저 나오는 번진 단어를 찾음
+      let at = -1;
+      let word = '';
+      blurs.forEach((w) => { const i = rest.indexOf(w); if (i >= 0 && (at < 0 || i < at)) { at = i; word = w; } });
+      if (at < 0) { li.append(rest); break; }
+      if (at > 0) li.append(rest.slice(0, at));
+      li.append(smudge(word));
+      rest = rest.slice(at + word.length);
+    }
+  }
+  // 번진 단어: 진짜 글자는 넣지 않고 얼룩만 (잔잔하게 모드는 첫 글자만 남김)
+  function smudge(word) {
+    const keepFirst = !jumpscareOn;
+    const shown = Array.from(word).map((ch, i) => (ch === ' ' ? ' ' : keepFirst && i === 0 ? ch : '▒')).join('');
+    const s = el('span', 'shift-ink-blur', shown);
+    s.setAttribute('aria-label', '번져서 읽을 수 없는 글자');
+    return s;
+  }
+  function applyDamage(ev) {
+    let changed = false;
+    (ev.damage || []).forEach((d) => {
+      if (d.ifFlag && !state.flags[d.ifFlag]) return;
+      (d.blur || []).forEach((b) => {
+        const cur = state.damage[b.rule] || (state.damage[b.rule] = {});
+        cur.blur = (cur.blur || []).concat(b.words);
+        changed = true;
+      });
+      (d.rewrite || []).forEach((w) => {
+        state.damage[w.rule] = Object.assign(state.damage[w.rule] || {}, { rewrite: w.text });
+        changed = true;
+      });
+    });
+    if (changed) {
+      paintPaper();
+      paper.classList.add('is-new');
+      paperToggle.classList.add('has-new');   // 좁은 화면: 「수칙서」 버튼에 빨간 점
+    }
+  }
+
   const ruleText = (n) => {
-    const r = data.paper.rules.find((x) => x.n === n) || (data.paper.back.n === n ? data.paper.back : null);
+    const back = data.paper.back;
+    const r = data.paper.rules.find((x) => x.n === n) || (back && back.n === n ? back : null);
     return r ? r.text : '';
   };
 
@@ -140,7 +211,7 @@
     }
     if (DEBUG) {
       debugBox.hidden = false;
-      debugBox.textContent = `위험 ${state.danger} / ${data.dangerMax} · 사건 ${state.index + 1}/${data.events.length} · 단서 ${Object.keys(state.flags).join(', ') || '없음'}`;
+      debugBox.textContent = `위험 ${state.danger} / ${data.dangerMax} · 사건 ${state.index + 1}/${data.events.length} · 단서 ${Object.keys(state.flags).join(', ') || '없음'} · 위반 ${state.violations}`;
     }
   }
 
@@ -155,6 +226,7 @@
 
   async function say(line) {
     if (line.ifFlag && !state.flags[line.ifFlag]) return;
+    const r = run;
     if (line.s !== undefined) {
       const row = el('p', 'shift-line shift-line--talk');
       row.append(el('span', 'shift-tag', line.s));
@@ -163,6 +235,7 @@
       log.append(row);
       scrollDown();
       await typeInto(text, line.t);
+      if (r !== run) return;
       await sleep(250);
     } else {
       // 내레이션도 타자기처럼 한 글자씩 (대사보다 조금 빠르게)
@@ -176,13 +249,16 @@
 
   // 글자를 하나씩 찍으면서 타자기 소리 (game-audio.js). 대사 상자를 누르면 바로 다 보여 줌
   function typeInto(node, text, speed = 45) {
+    const r = run;
     return new Promise((resolve) => {
       if (reducedMotion()) { node.textContent = text; resolve(); return; }
       let i = 0;
       let timer = null;
-      const finish = () => { clearTimeout(timer); node.textContent = text; skipTyping = null; scrollDown(); resolve(); };
+      // cancelled = true 이면 그만하기로 멈춘 것 (글자를 채우지 않고 조용히 끝냄)
+      const finish = (cancelled) => { clearTimeout(timer); if (!cancelled) { node.textContent = text; scrollDown(); } skipTyping = null; resolve(); };
       skipTyping = finish;
       const tick = () => {
+        if (r !== run) { finish(true); return; }
         i += 1;
         node.textContent = text.slice(0, i);
         const ch = text.charAt(i - 1);
@@ -195,7 +271,10 @@
     });
   }
 
-  async function sayAll(lines) { for (const line of lines || []) await say(line); }
+  async function sayAll(lines) {
+    const r = run;
+    for (const line of lines || []) { if (r !== run) return; await say(line); }
+  }
 
   function playerDoes(text) {
     const row = el('p', 'shift-line shift-line--me');
@@ -213,7 +292,9 @@
 
   /* ---------- 진행 ---------- */
   function start() {
-    state = { index: 0, danger: 0, flags: {}, usedContinue: false, lastRule: null, lastHint: null, revealed: false, violations: 0, time: '23:58' };
+    stopRun();
+    const r = run;
+    state = { index: 0, danger: 0, flags: {}, damage: {}, usedContinue: false, lastRule: null, lastHint: null, revealed: false, violations: 0, time: startTime() };
     log.textContent = '';
     choicesBox.textContent = '';
     endingBox.hidden = true;
@@ -221,16 +302,17 @@
     stage.classList.remove('is-over');
     paintPaper();
     show('play');
-    if (window.GameAudio) GameAudio.start('store');
-    paintStatus('23:58');
+    if (window.GameAudio) GameAudio.start(data.audio || 'store');
+    paintStatus(startTime());
     (async () => {
       await sayAll(data.intro);
       await sleep(400);
-      playEvent();
+      if (r === run) playEvent();
     })();
   }
 
   async function playEvent() {
+    const r = run;
     const ev = data.events[state.index];
     choicesBox.textContent = '';
     turnPage();
@@ -242,8 +324,34 @@
       paper.classList.add('is-new');
       paperToggle.classList.add('has-new');   // 좁은 화면: 「수칙서」 버튼에 빨간 점
     }
+    applyDamage(ev);
     await sayAll(ev.lines);
-    showChoices(ev);
+    if (r !== run) return;
+    if (ev.deduce) showDeduce(); else showChoices(ev);
+  }
+
+  /* ---------- 마지막 추리 ---------- */
+  function showDeduce() {
+    const q = data.endings.deduce;
+    choicesBox.textContent = '';
+    choicesBox.append(el('p', 'shift-deduce__q', q.question));
+    q.options.forEach((o) => {
+      const btn = el('button', 'shift-choice shift-choice--deduce');
+      btn.type = 'button';
+      btn.append(el('span', 'shift-choice__text', o.text));
+      if (DEBUG) btn.append(el('span', 'game-choice__debug', o.correct ? ' [정답]' : ' [오답]'));
+      btn.addEventListener('click', async () => {
+        choicesBox.textContent = '';
+        playerDoes('운행일지에 적는다: ' + o.text);
+        const r = run;
+        await sleep(600);
+        if (r !== run) return;
+        if (o.correct) return finish(state.violations === 0 ? 'secret' : 'clear');
+        state.wrongWhy = o.why || null;
+        finish('normal');
+      });
+      choicesBox.append(btn);
+    });
   }
 
   function showChoices(ev) {
@@ -259,8 +367,9 @@
   }
 
   async function choose(ev, c) {
+    const r = run;
     choicesBox.textContent = '';
-    const snapshot = { index: state.index, danger: state.danger, flags: Object.assign({}, state.flags), revealed: state.revealed, violations: state.violations };
+    const snapshot = { index: state.index, danger: state.danger, flags: Object.assign({}, state.flags), damage: JSON.parse(JSON.stringify(state.damage)), revealed: state.revealed, violations: state.violations };
     playerDoes(c.text);
     if (c.sets) state.flags[c.sets] = true;
     const add = c.result === 'major' ? 2 : c.result === 'minor' ? 1 : 0;
@@ -277,9 +386,10 @@
     await sleep(450);
     await sayAll(c.reaction);
     await sleep(600);
+    if (r !== run) return;
 
     if (c.end === 'over' || state.danger >= data.dangerMax) return incident(snapshot);
-    if (c.end === 'clear' || c.end === 'secret') return finish(c.end);
+    if (c.end === 'clear' || c.end === 'secret' || c.end === 'normal') return finish(c.end);
     // 다음 사건: 이어지는 사건(next)이 있으면 그것, 없으면 목록의 다음 (이어지는 사건은 건너뜀)
     if (c.next) {
       state.index = eventIndex(c.next);
@@ -305,10 +415,10 @@
     return row;
   }
 
-  function openEnding(kind, nodes) {
+  function openEnding(kind, nodes, bgOverride) {
     endingBox.textContent = '';
     endingBox.className = 'shift-ending shift-ending--' + kind;
-    const bgImg = kind === 'bad' ? data.badBg : data.bg;
+    const bgImg = bgOverride || (kind === 'bad' ? data.badBg : data.bg);
     const bg = el('div', 'shift-ending__bg');
     bg.style.backgroundImage = asset(bgImg);   // 대본 파일에 적힌 우리 사이트 그림 주소
     endingBox.append(bg, el('div', 'shift-ending__shade'));
@@ -323,6 +433,7 @@
   }
 
   function leaveToArchive() {
+    stopRun();
     if (window.GameAudio) GameAudio.stop();
     paintArchive();
     show('archive');
@@ -330,11 +441,14 @@
   }
 
   async function finish(kind) {
+    const r = run;
     const ending = data.endings[kind];
     await sayAll(ending.lines);
+    if (r !== run) return;
     unlock(kind);
     if (window.GameAudio) { GameAudio.setTension(0); GameAudio.stop(4); }
     await sleep(700);
+    if (r !== run) return;
 
     const badge = el('p', 'shift-badge shift-badge--good', ending.label);
     const title = el('h2', 'shift-ending__title', ending.title);
@@ -342,10 +456,11 @@
     const logHead = el('div', 'shift-log-card__head');
     logHead.append(el('span', '', '근무 기록 · 퇴근 완료'), el('span', '', 'REC ● ' + state.time));
     logBox.append(logHead, el('p', 'shift-log-card__text', ending.desc));
+    if (kind === 'normal' && state.wrongWhy) logBox.append(el('p', 'shift-log-card__note', '추리가 틀렸어요. ' + state.wrongWhy));
     if (ending.message) logBox.append(el('p', 'shift-log-card__note', ending.message));
     const stats = el('dl', 'shift-stats');
     [
-      ['근무 시간', '23:58 → ' + state.time],
+      ['근무 시간', startTime() + ' → ' + state.time],
       ['어긴 수칙', state.violations ? state.violations + '번' : '없음'],
       ['모은 엔딩', unlockedCount() + ' / ' + endingList().length]
     ].forEach(([k, v]) => {
@@ -360,14 +475,18 @@
   }
 
   async function incident(snapshot) {
+    const r = run;
     const over = data.endings.over;
     choicesBox.textContent = '';
     await sayAll(over.last);
+    if (r !== run) return;
+    // 마지막으로 어긴 수칙의 배드 엔딩 (엔딩마다 점프스케어 사진·배경을 따로 정할 수 있음)
+    const bad = data.endings.bad.find((b) => b.rule === state.lastRule);
     if (window.GameAudio) GameAudio.stop(0.15);   // 점프스케어 직전에 배경 소리를 뚝 끊음
     await sleep(300);
     if (jumpscareOn && window.HorrorFX && HorrorFX.isFxOn()) {
       const holder = document.createElement('div');
-      holder.dataset.fxImg = data.jumpImage || 'random';
+      holder.dataset.fxImg = (bad && bad.jumpImage) || data.jumpImage || 'random';
       HorrorFX.play('jump', holder);
       await sleep(1000);
     } else {
@@ -375,9 +494,8 @@
       await sleep(1200);
       stage.classList.remove('is-dark');
     }
+    if (r !== run) return;
 
-    // 마지막으로 어긴 수칙의 배드 엔딩
-    const bad = data.endings.bad.find((b) => b.rule === state.lastRule);
     const no = bad ? data.endings.bad.indexOf(bad) + 1 : 0;
     if (bad) unlock('bad-' + bad.rule);
 
@@ -405,23 +523,25 @@
     buttons.push(['엔딩 도감 보기', leaveToArchive, false]);
     nodes.push(actionButtons(buttons));
     if (state.usedContinue) nodes.push(el('p', 'shift-ending__note', '이어하기는 한 판에 한 번만 할 수 있어요.'));
-    openEnding('bad', nodes);
+    openEnding('bad', nodes, bad && bad.bg);
   }
 
   function continueFrom(snapshot) {
+    stopRun();
     state.index = snapshot.index;
     state.danger = Math.min(snapshot.danger, data.continueDanger);
     state.flags = snapshot.flags;
+    state.damage = snapshot.damage;
     state.revealed = snapshot.revealed;
     state.violations = snapshot.violations;
     state.usedContinue = true;
     endingBox.hidden = true;
     endingBox.textContent = '';
     stage.classList.remove('is-over');
-    if (window.GameAudio) GameAudio.start('store');
+    if (window.GameAudio) GameAudio.start(data.audio || 'store');
     paintPaper();
     log.textContent = '';
-    log.append(el('p', 'shift-line shift-line--system', '형광등이 다시 켜졌어요.'));
+    log.append(el('p', 'shift-line shift-line--system', data.continueText || '형광등이 다시 켜졌어요.'));
     playEvent();
   }
 
@@ -473,7 +593,7 @@
       const card = el('article', 'shift-card shift-card--' + (open ? x.kind : 'locked'));
       const thumb = el('div', 'shift-card__thumb');
       if (open) {
-        thumb.style.backgroundImage = asset(x.kind === 'bad' ? data.badBg : data.bg);
+        thumb.style.backgroundImage = asset(x.bg || (x.kind === 'bad' ? data.badBg : data.bg));
       } else {
         const lock = el('div', 'shift-card__lock');
         lock.append(lockIcon(), el('span', '', '잠긴 기록'));
@@ -485,7 +605,7 @@
       body.append(el('h2', 'shift-card__title', open ? x.title : '??? (아직 못 본 엔딩)'));
       body.append(el('p', 'shift-card__desc', open ? x.desc : (x.kind === 'bad' ? x.rule + '번 수칙과 관련된 결말이에요.' : '수칙을 지키면 만날 수 있는 결말이에요.')));
       const foot = el('p', 'shift-card__foot');
-      if (open) foot.textContent = x.kind === 'bad' ? '어긴 수칙 ' + x.rule + '번' : (x.secret ? '숨은 결말' : '아침까지 버텼어요');
+      if (open) foot.textContent = x.kind === 'bad' ? '어긴 수칙 ' + x.rule + '번' : (x.secret ? '숨은 결말' : x.normal ? '근무는 마쳤어요' : '끝까지 버텼어요');
       else foot.textContent = '힌트: ' + x.hint;
       body.append(foot);
       card.append(body);
@@ -494,12 +614,27 @@
     if (!grid.children.length) grid.append(el('p', 'muted', '여기에 들어갈 엔딩이 아직 없어요.'));
   }
 
+  // 장마다 다른 시작 화면 글 (대본 파일의 card 칸). 1장은 HTML에 적힌 글을 그대로 씀
+  function paintIntroCard() {
+    const c = data.card;
+    if (!c) return;
+    if (c.tag) $('.shift-intro .game-intro__tag').textContent = c.tag;
+    if (c.title) { $('#shift-title').textContent = c.title; document.title = c.title + ' · 심야 archive'; }
+    if (c.desc) $('.shift-intro .game-intro__desc').textContent = c.desc;
+    if (c.start) { $('#shift-start').textContent = c.start; $('#shift-archive-play').textContent = c.start; }
+    const src = $('.shift-intro .game-intro__note');
+    if (src) { if (c.source) src.textContent = c.source; else src.remove(); }
+    $('#shift-archive .game-intro__tag').textContent = data.chapter || '';
+    stage.setAttribute('aria-label', c.stageLabel || data.place);
+    paper.setAttribute('aria-label', data.paper.title);
+  }
+
   function paintIntroArchiveButton() {
     $('#shift-open-archive').textContent = `엔딩 도감 (${unlockedCount()} / ${endingList().length})`;
   }
 
   /* ---------- 시작 ---------- */
-  log.addEventListener('click', () => { if (skipTyping) skipTyping(); });
+  log.addEventListener('click', () => { if (skipTyping) skipTyping(false); });
 
   paperToggle.addEventListener('click', () => {
     if (stage.classList.contains('is-paper-open')) closePaper(); else openPaper();
@@ -522,6 +657,7 @@
     start();
   });
   $('#shift-quit').addEventListener('click', () => {
+    stopRun();
     if (window.GameAudio) GameAudio.stop();
     paintIntroArchiveButton();
     show('warn');
@@ -531,7 +667,7 @@
 
   if (window.GameAudio) GameAudio.bindToggle($('#shift-sound'));
 
-  fetch('/games/shift-store.json')
+  fetch('/games/' + GAMES[gameKey] + '.json')
     .then((r) => { if (!r.ok) throw new Error('load'); return r.json(); })
     .then((json) => {
       data = json;
@@ -539,6 +675,7 @@
       // 배경 그림은 대본 파일에 적힌 주소를 CSS 변수로 넘겨 줌
       document.documentElement.style.setProperty('--shift-bg', asset(data.bg));
       $('#shift-place').textContent = data.chapter || data.place;
+      paintIntroCard();
       paintIntroArchiveButton();
       ['#shift-start', '#shift-start-calm', '#shift-open-archive'].forEach((s) => { $(s).disabled = false; });
       // 사이트 메뉴 「내 도감」(shift.html?view=archive)으로 들어오면 엔딩 도감을 바로 보여 줌

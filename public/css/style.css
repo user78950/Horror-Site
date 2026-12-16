@@ -1804,3 +1804,11 @@ body.shift-stage-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pick-card:hover, .pick-card:focus-visible { transform: none; }
 }
+
+/* ---------- 수칙을 지켜라 2장: 수칙서 손상 · 마지막 추리 (shift.js) ---------- */
+/* 비에 번진 글자: 진짜 글자 대신 얼룩 글자를 흐리게 */
+.shift-ink-blur { display: inline-block; padding: 0 2px; color: #3b4a5c; filter: blur(1.6px); letter-spacing: -1px; background: radial-gradient(ellipse at center, rgba(59, 74, 92, 0.28), transparent 70%); border-radius: 40%; user-select: none; }
+/* 누군가 덧쓴 글: 다른 잉크 색의 기울어진 손글씨 느낌 */
+.shift-ink-other { color: #7a1d2c; font-style: italic; letter-spacing: 0.2px; }
+.shift-deduce__q { margin-bottom: 10px; padding: 10px 12px; border-left: 3px solid #ffb547; background: rgba(255, 181, 71, 0.08); font-weight: 700; line-height: 1.5; }
+.shift-choice--deduce { border-color: rgba(255, 181, 71, 0.45); }
