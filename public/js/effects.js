@@ -348,6 +348,22 @@
   // 다른 페이지로 나가면 목소리도 멈춤
   window.addEventListener('pagehide', stopWhisper);
 
+  // 게임용: 점프스케어 사진을 미리 받아서 화면에 바로 그릴 수 있게 풀어 둠 (decode)
+  // 점프스케어 순간에 사진을 처음 불러오면, 특히 화면 녹화 중에 살짝 멈출 수 있어서
+  const warmJumps = [];      // 풀어 둔 사진을 붙잡아 둠 (버리면 브라우저가 다시 풀어야 함)
+  function preloadJump(id) {
+    const pick = id && id !== 'random' ? JUMPSCARES.find((x) => x.id === id) : null;
+    const srcs = pick ? [pick.file, pick.filePortrait] : [SETTINGS.jumpImage];
+    srcs.filter(Boolean).forEach((src) => {
+      if (warmJumps.some((img) => img.dataset.src === src)) return;
+      const img = new Image();
+      img.dataset.src = src;
+      img.src = src;
+      if (img.decode) img.decode().catch(() => { /* 못 풀어도 연출 때 다시 불러옴 */ });
+      warmJumps.push(img);
+    });
+  }
+
   /* =========================================================
      화면 전체를 덮는 연출 (정적, 깜빡임, 점프스케어)
      ========================================================= */
@@ -591,6 +607,7 @@
     JUMPSCARES,
     loadJumpscares,
     loadAssets,
+    preloadJump,
     isFxOn: () => fxOn,
     play,
     preview,

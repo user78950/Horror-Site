@@ -364,7 +364,8 @@
     .then((json) => {
       data = json;
       // 점프스케어 사진 목록을 미리 불러 둠 (게임 오버 때 사진이 늦게 뜨지 않게)
-      if (window.HorrorFX) HorrorFX.loadAssets();
+      // 점프스케어 사진을 미리 준비 (터지는 순간 멈추지 않게)
+      if (window.HorrorFX) HorrorFX.loadAssets().then(() => { if (HorrorFX.preloadJump) HorrorFX.preloadJump(data.jumpImage || null); });
       root.querySelectorAll('[data-route]').forEach((b) => {
         if (store.get(data.id + ':cleared:' + b.dataset.route)) b.append(el('span', 'game-pick__done', '탈출 성공'));
       });

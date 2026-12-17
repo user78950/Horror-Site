@@ -755,7 +755,14 @@
     .then((r) => { if (!r.ok) throw new Error('load'); return r.json(); })
     .then((json) => {
       data = json;
-      if (window.HorrorFX) HorrorFX.loadAssets();
+      // 이 장에서 쓰는 점프스케어 사진을 미리 준비 (터지는 순간 멈추지 않게)
+      if (window.HorrorFX) {
+        HorrorFX.loadAssets().then(() => {
+          if (!HorrorFX.preloadJump) return;
+          const ids = new Set([data.jumpImage].concat((data.endings.bad || []).map((b) => b.jumpImage)).filter(Boolean));
+          ids.forEach((id) => HorrorFX.preloadJump(id));
+        });
+      }
       // 배경 그림은 대본 파일에 적힌 주소를 CSS 변수로 넘겨 줌
       document.documentElement.style.setProperty('--shift-bg', asset(data.bg));
       $('#shift-place').textContent = data.chapter || data.place;
