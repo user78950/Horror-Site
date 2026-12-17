@@ -1812,3 +1812,11 @@ body.shift-stage-open { overflow: hidden; }
 .shift-ink-other { color: #7a1d2c; font-style: italic; letter-spacing: 0.2px; }
 .shift-deduce__q { margin-bottom: 10px; padding: 10px 12px; border-left: 3px solid #ffb547; background: rgba(255, 181, 71, 0.08); font-weight: 700; line-height: 1.5; }
 .shift-choice--deduce { border-color: rgba(255, 181, 71, 0.45); }
+
+/* ---------- 2장 연결: 첫 화면 카드 · 도감 장 고르기 ---------- */
+.series-card__thumb--bus { position: relative; background-image: linear-gradient(to top, var(--bg-card) 5%, transparent 60%), url('../images/shift-bus-bg.jpg'); background-position: center 30%; }
+.series-card__new { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: var(--blood); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.shift-chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.shift-chapter { padding: 8px 14px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 999px; color: var(--text-dim, #b8bcc6); font-size: 14px; text-decoration: none; }
+.shift-chapter:hover { border-color: rgba(255, 181, 71, 0.6); color: #fff; }
+.shift-chapter[aria-current="page"] { border-color: #ffb547; background: rgba(255, 181, 71, 0.12); color: #ffd28a; font-weight: 700; }

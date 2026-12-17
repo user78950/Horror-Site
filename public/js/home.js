@@ -24,12 +24,17 @@
 
   /* ---------- 내 엔딩 도감 ---------- */
   // 엔딩 목록은 게임 대본에서 읽어서, 엔딩이 늘어나도 숫자가 저절로 맞게 함 (shift.js 의 endingList 와 같은 규칙)
-  fetch('/games/shift-store.json')
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('load'))))
-    .then((data) => {
-      const keys = ['clear', 'secret'].concat((data.endings.bad || []).map((b) => 'bad-' + b.rule));
-      const got = keys.filter((k) => store.get('game:' + data.id + ':ending:' + k) === '1'
-        || ((k === 'clear' || k === 'secret') && store.get('game:' + data.id + ':cleared:' + k) === '1')).length;
+  // 1장·2장 엔딩을 합쳐서 셈
+  const getGame = (id) => fetch('/games/' + id + '.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error('load'))));
+  Promise.all([getGame('shift-store'), getGame('shift-bus')])
+    .then((games) => {
+      const keys = [];
+      games.forEach((data) => {
+        const own = ['clear', 'secret'].concat(data.endings.normal ? ['normal'] : [], (data.endings.bad || []).map((b) => 'bad-' + b.rule));
+        own.forEach((k) => keys.push({ id: data.id, k }));
+      });
+      const got = keys.filter(({ id, k }) => store.get('game:' + id + ':ending:' + k) === '1'
+        || ((k === 'clear' || k === 'secret') && store.get('game:' + id + ':cleared:' + k) === '1')).length;
       $('#home-dex-got').textContent = String(got);
       $('#home-dex-total').textContent = String(keys.length);
       $('#home-dex-fill').style.width = Math.max(got ? 0 : 3, (got / keys.length) * 100) + '%';

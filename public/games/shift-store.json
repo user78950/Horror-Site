@@ -9,6 +9,8 @@
   "dangerMax": 3,
   "continueDanger": 2,
   "jumpImage": "hallway-face",
+  "nextGame": "bus",
+  "nextLabel": "다음 이야기 · 472번 심야버스",
   "paper": {
     "title": "야간 근무자 수칙 (밤 12시 ~ 아침 6시)",
     "rules": [

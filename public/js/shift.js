@@ -50,6 +50,9 @@
 
   // 주소의 ?game= 값으로 고르는 대본 (정해 둔 이름만 허용)
   const GAMES = { store: 'shift-store', bus: 'shift-bus' };
+  // 엔딩 도감 위쪽의 장 고르기 (순서대로)
+  const CHAPTERS = [['store', '제1장 · 24시 편의점'], ['bus', '제2장 · 472번 심야버스']];
+  const gameUrl = (key, archive) => 'shift.html' + (key === 'store' ? (archive ? '?view=archive' : '') : '?game=' + key + (archive ? '&view=archive' : ''));
   const gameKey = GAMES[new URLSearchParams(location.search).get('game')] ? new URLSearchParams(location.search).get('game') : 'store';
 
   const screens = { warn: $('#shift-warn'), archive: $('#shift-archive'), play: $('#shift-play') };
@@ -468,10 +471,13 @@
       d.append(el('dt', '', k), el('dd', '', v));
       stats.append(d);
     });
-    openEnding('good', [badge, title, logBox, stats, actionButtons([
-      ['처음부터 다시', start, true],
-      ['엔딩 도감 보기', leaveToArchive, false]
-    ])]);
+    const buttons = [['처음부터 다시', start, true], ['엔딩 도감 보기', leaveToArchive, false]];
+    // 다음 장이 있으면 그쪽을 큰 버튼으로 (1장 퇴근 → 2장 심야버스)
+    if (data.nextGame && GAMES[data.nextGame]) {
+      buttons[0][2] = false;
+      buttons.unshift([data.nextLabel || '다음 이야기', () => { stopRun(); if (window.GameAudio) GameAudio.stop(); location.href = gameUrl(data.nextGame); }, true]);
+    }
+    openEnding('good', [badge, title, logBox, stats, actionButtons(buttons)]);
   }
 
   async function incident(snapshot) {
@@ -561,7 +567,20 @@
     return svg;
   }
 
+  function paintChapters() {
+    const nav = $('#shift-chapters');
+    if (!nav) return;
+    nav.textContent = '';
+    CHAPTERS.forEach(([key, name]) => {
+      const a = el('a', 'shift-chapter', name);
+      a.href = gameUrl(key, true);
+      if (key === gameKey) a.setAttribute('aria-current', 'page');
+      nav.append(a);
+    });
+  }
+
   function paintArchive() {
+    paintChapters();
     const list = endingList();
     const total = list.length;
     const got = list.filter((x) => isUnlocked(x.key)).length;

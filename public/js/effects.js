@@ -106,7 +106,8 @@
             focus: /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(x.focus || '') ? x.focus : '50% 50%',
             fit: x.fit === 'contain' ? 'contain' : 'cover',
             zoom: Number.isFinite(Number(x.zoom)) ? Math.min(3, Math.max(1, Number(x.zoom))) : 1,
-            tier: x.tier === 'free' ? 'free' : 'paid'
+            tier: x.tier === 'free' ? 'free' : 'paid',
+            game: x.game === true   // 게임 전용 사진 (무작위·글쓰기 고르기 칸에서 뺌)
           });
         });
       })
@@ -119,7 +120,7 @@
   const loadAssets = () => Promise.all([loadCustomSounds(), loadJumpscares()]);
 
   // 무작위로 고를 수 있는 사진 (유료 잠금이 풀려 있지 않으면 무료만)
-  const usableJumps = () => JUMPSCARES.filter((x) => x.tier === 'free' || SETTINGS.paidUnlocked);
+  const usableJumps = () => JUMPSCARES.filter((x) => !x.game && (x.tier === 'free' || SETTINGS.paidUnlocked));
 
   // 이 문단에서 쓸 사진. null = 예전 기본 사진. 무작위는 한 번 뽑으면 그 문단에서 계속 같은 사진
   function pickJump(el) {

@@ -77,6 +77,7 @@ app.get('/sitemap.xml', (req, res) => {
     url('/', latest),
     url('/archive.html', latest),
     url('/shift.html'),
+    url('/shift.html?game=bus'),
     url('/game.html'),
     url('/movies.html'),
     url('/guidelines.html'),
@@ -95,7 +96,8 @@ app.get(['/', '/:name.html'], (req, res, next) => {
     const q = req.originalUrl.indexOf('?');
     return res.redirect(301, '/archive.html' + (q >= 0 ? req.originalUrl.slice(q) : ''));
   }
-  res.type('html').send(pages.render(name + '.html', req));
+  const extra = name === 'shift' ? pages.shiftMeta(req.query.game) : {};
+  res.type('html').send(pages.render(name + '.html', req, extra));
 });
 
 app.use(express.static(path.join(__dirname, 'public')));

@@ -1,5 +1,5 @@
 {
-  "설명": "점프스케어 사진 목록이에요. 이 폴더에 사진(jpg·png·webp)을 넣고 아래 jumpscares 목록에 항목을 적으면 글쓰기의 점프스케어 사진 고르기 칸에 나와요. id는 영어 소문자·숫자·-·_ 만(최대 40자, random은 쓸 수 없음). file은 가로용 사진 파일 이름(필수), filePortrait는 세로용 사진 파일 이름(없어도 됨). focus는 사진이 잘릴 때 꼭 남길 곳을 '가로% 세로%'로 적어요 (가운데 50% 50%, 얼굴이 위쪽이면 50% 25%). fit은 cover(꽉 채우기, 기본) 또는 contain(사진 전체 보이기), zoom은 focus 지점을 중심으로 확대하는 배율(1~3, 기본 1)이에요. 가로 사진을 가로 화면에 띄우면 거의 안 잘려서 focus만으론 티가 안 나니 zoom을 1.5~2로 올려 보세요. tier는 free(무료) 또는 paid(유료). source와 license에는 받은 곳과 라이선스를 꼭 적어 두세요. 예: {\"id\": \"hallway-face\", \"name\": \"복도 끝 얼굴\", \"desc\": \"어두운 복도 끝에서 튀어나오는 얼굴\", \"file\": \"hallway-face.jpg\", \"filePortrait\": \"hallway-face-tall.jpg\", \"focus\": \"50% 30%\", \"tier\": \"free\", \"source\": \"직접 촬영\", \"license\": \"자체 제작\"}",
+  "설명": "점프스케어 사진 목록이에요. 이 폴더에 사진(jpg·png·webp)을 넣고 아래 jumpscares 목록에 항목을 적으면 글쓰기의 점프스케어 사진 고르기 칸에 나와요. id는 영어 소문자·숫자·-·_ 만(최대 40자, random은 쓸 수 없음). file은 가로용 사진 파일 이름(필수), filePortrait는 세로용 사진 파일 이름(없어도 됨). focus는 사진이 잘릴 때 꼭 남길 곳을 '가로% 세로%'로 적어요 (가운데 50% 50%, 얼굴이 위쪽이면 50% 25%). fit은 cover(꽉 채우기, 기본) 또는 contain(사진 전체 보이기), zoom은 focus 지점을 중심으로 확대하는 배율(1~3, 기본 1)이에요. 가로 사진을 가로 화면에 띄우면 거의 안 잘려서 focus만으론 티가 안 나니 zoom을 1.5~2로 올려 보세요. tier는 free(무료) 또는 paid(유료). source와 license에는 받은 곳과 라이선스를 꼭 적어 두세요. 예: {\"id\": \"hallway-face\", \"name\": \"복도 끝 얼굴\", \"desc\": \"어두운 복도 끝에서 튀어나오는 얼굴\", \"file\": \"hallway-face.jpg\", \"filePortrait\": \"hallway-face-tall.jpg\", \"focus\": \"50% 30%\", \"tier\": \"free\", \"source\": \"직접 촬영\", \"license\": \"자체 제작\"} game 을 true 로 적으면 게임 전용 사진이 돼요. 게임(수칙을 지켜라 등)에서만 쓰고, 글쓰기의 사진 고르기 칸과 「무작위」에는 나오지 않아요.",
   "jumpscares": [
     {
       "id": "hallway-face",
@@ -7,7 +7,7 @@
       "desc": "어두운 복도 끝에서 튀어나오는 얼굴",
       "file": "hallway-red-eyes.png",
       "filePortrait": "hallway-red-eyes.png",
-      "fit" : "contain",
+      "fit": "contain",
       "tier": "free",
       "source": "직접 촬영",
       "license": "자체 제작"
@@ -18,7 +18,7 @@
       "desc": "알 수 없는 하얀 얼굴",
       "file": "unknown-whiteface.png",
       "filePortrait": "unknown-whiteface.png",
-      "fit" : "contain",
+      "fit": "contain",
       "tier": "free",
       "source": "직접 촬영",
       "license": "자체 제작"
@@ -29,20 +29,44 @@
       "desc": "머리카락 없는 괴물",
       "file": "no-hair.png",
       "filePortrait": "no-hair.png",
-      "fit" : "contain",
+      "fit": "contain",
       "tier": "free",
       "source": "직접 촬영",
       "license": "자체 제작"
     },
     {
       "id": "korean-girl",
-      "name": "한국 처녀 귀신", 
+      "name": "한국 처녀 귀신",
       "desc": "한국 처녀 귀신",
       "file": "Korean-ghost-girl.png",
       "filePortrait": "Korean-ghost-girl.png",
-      "fit" : "contain",
+      "fit": "contain",
       "tier": "free",
       "source": "직접 촬영",
+      "license": "자체 제작"
+    },
+    {
+      "id": "bus-nurse",
+      "name": "472번 · 맨 뒷자리 간호사",
+      "desc": "뒷거울에 비치지 않는 간호사 (수칙을 지켜라 2장)",
+      "file": "bus-nurse.jpg",
+      "focus": "50% 38%",
+      "fit": "cover",
+      "tier": "free",
+      "game": true,
+      "source": "운영자 AI 생성",
+      "license": "자체 제작"
+    },
+    {
+      "id": "bus-suit",
+      "name": "472번 · 회색 양복 남자",
+      "desc": "소리 없이 카드를 찍는 회색 양복 남자 (수칙을 지켜라 2장)",
+      "file": "bus-suit.jpg",
+      "focus": "45% 40%",
+      "fit": "cover",
+      "tier": "free",
+      "game": true,
+      "source": "운영자 AI 생성",
       "license": "자체 제작"
     }
   ]

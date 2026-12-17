@@ -562,10 +562,12 @@
 
     const renderJumpPickers = () => {
       if (!FX || !FX.JUMPSCARES) return;
+      // 게임 전용 사진(game: true)은 작가가 고르는 칸에 보여 주지 않음
+      const pics = FX.JUMPSCARES.filter((x) => !x.game);
       jumpPickers.forEach((box) => {
         const gridEl = $('.jump-picker__grid', box);
         gridEl.textContent = '';
-        if (!FX.JUMPSCARES.length) {
+        if (!pics.length) {
           const p = document.createElement('p');
           p.className = 'jump-picker__empty';
           p.textContent = 'public/jumpscares 폴더에 사진을 넣으면 여기서 고를 수 있어요. 지금은 기본 사진이 나와요.';
@@ -611,7 +613,7 @@
           gridEl.append(btn);
         };
         tile('random', '무작위', null, false, '독자가 읽을 때마다 목록에서 하나를 골라요');
-        FX.JUMPSCARES.forEach((x) => tile(x.id, x.name, x.file, x.tier === 'paid', x.desc, x));
+        pics.forEach((x) => tile(x.id, x.name, x.file, x.tier === 'paid', x.desc, x));
       });
       updateJumpPickers();
     };
