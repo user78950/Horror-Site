@@ -1833,3 +1833,10 @@ body.shift-stage-open { overflow: hidden; }
 @keyframes shiftRecIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 @keyframes shiftRecOut { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .shift-rec-card, .shift-rec-card.is-out { animation: none; } }
+
+/* ---------- 선택지를 누른 순간 표시 (shift.js · game.js 의 pickThen) ---------- */
+.shift-choice:active, .game-choice:active { transform: scale(0.98); }
+.shift-choice.is-picked, .game-choice.is-picked { border-color: var(--blood); background: rgba(255, 42, 75, 0.28); color: #fff; box-shadow: 0 0 0 1px var(--blood), 0 0 28px -4px rgba(255, 42, 75, 0.75); transform: scale(0.98); transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease; }
+.shift-choice.is-picked::after { color: #fff; }
+.shift-choice.is-dimmed, .game-choice.is-dimmed { opacity: 0.35; transition: opacity 0.15s ease; }
+.shift-choice--deduce.is-picked { border-color: #ffb547; background: rgba(255, 181, 71, 0.25); box-shadow: 0 0 0 1px #ffb547, 0 0 28px -4px rgba(255, 181, 71, 0.7); }

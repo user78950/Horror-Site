@@ -197,15 +197,24 @@
     showChoices(turn);
   }
 
+  // 고른 버튼을 잠깐 빛나게 보여 준 뒤 다음으로 (영상·터치에서도 무엇을 눌렀는지 보이게)
+  function pickThen(btn, fn) {
+    if (choicesBox.dataset.locked === '1') return;
+    choicesBox.dataset.locked = '1';
+    choicesBox.querySelectorAll('button').forEach((b) => b.classList.add(b === btn ? 'is-picked' : 'is-dimmed'));
+    setTimeout(fn, reducedMotion() ? 150 : 420);
+  }
+
   function showChoices(turn) {
     choicesBox.textContent = '';
+    choicesBox.dataset.locked = '';
     turn.choices
       .filter((c) => !c.requires || state.flags[c.requires])
       .forEach((c) => {
         const btn = el('button', 'game-choice', c.text);
         btn.type = 'button';
         if (DEBUG) btn.append(el('span', 'game-choice__debug', ` [${c.kind} ${c.goal >= 0 ? '+' : ''}${c.goal} / 원한 ${c.rage >= 0 ? '+' : ''}${c.rage}]`));
-        btn.addEventListener('click', () => choose(c));
+        btn.addEventListener('click', () => pickThen(btn, () => choose(c)));
         choicesBox.append(btn);
       });
     const first = choicesBox.querySelector('button');

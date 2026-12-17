@@ -343,13 +343,14 @@
   function showDeduce() {
     const q = data.endings.deduce;
     choicesBox.textContent = '';
+    choicesBox.dataset.locked = '';
     choicesBox.append(el('p', 'shift-deduce__q', q.question));
     q.options.forEach((o) => {
       const btn = el('button', 'shift-choice shift-choice--deduce');
       btn.type = 'button';
       btn.append(el('span', 'shift-choice__text', o.text));
       if (DEBUG) btn.append(el('span', 'game-choice__debug', o.correct ? ' [정답]' : ' [오답]'));
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => pickThen(btn, async () => {
         choicesBox.textContent = '';
         playerDoes('운행일지에 적는다: ' + o.text);
         const r = run;
@@ -358,19 +359,28 @@
         if (o.correct) return finish(state.violations === 0 ? 'secret' : 'clear');
         state.wrongWhy = o.why || null;
         finish('normal');
-      });
+      }));
       choicesBox.append(btn);
     });
   }
 
+  // 고른 버튼을 잠깐 빛나게 보여 준 뒤 다음으로 (영상·터치에서도 무엇을 눌렀는지 보이게)
+  function pickThen(btn, fn) {
+    if (choicesBox.dataset.locked === '1') return;   // 두 번 눌러도 한 번만
+    choicesBox.dataset.locked = '1';
+    choicesBox.querySelectorAll('button').forEach((b) => b.classList.add(b === btn ? 'is-picked' : 'is-dimmed'));
+    setTimeout(fn, reducedMotion() ? 150 : 420);
+  }
+
   function showChoices(ev) {
     choicesBox.textContent = '';
+    choicesBox.dataset.locked = '';
     ev.choices.forEach((c) => {
       const btn = el('button', 'shift-choice');
       btn.type = 'button';
       btn.append(el('span', 'shift-choice__text', c.text));
       if (DEBUG) btn.append(el('span', 'game-choice__debug', ` [${c.result}${c.rule ? ' · ' + c.rule + '번' : ''}]`));
-      btn.addEventListener('click', () => choose(ev, c));
+      btn.addEventListener('click', () => pickThen(btn, () => choose(ev, c)));
       choicesBox.append(btn);
     });
   }
