@@ -1820,3 +1820,16 @@ body.shift-stage-open { overflow: hidden; }
 .shift-chapter { padding: 8px 14px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 999px; color: var(--text-dim, #b8bcc6); font-size: 14px; text-decoration: none; }
 .shift-chapter:hover { border-color: rgba(255, 181, 71, 0.6); color: #fff; }
 .shift-chapter[aria-current="page"] { border-color: #ffb547; background: rgba(255, 181, 71, 0.12); color: #ffd28a; font-weight: 700; }
+
+/* ---------- 수칙 게임 녹화 모드 (shift.html ...&record=1) ---------- */
+.shift-record .shift-hud__quit, .shift-record #shift-sound, .shift-record .shift-debug { display: none !important; }
+.shift-rec-card { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; text-align: center; background: radial-gradient(ellipse at center, #1a0d12 0%, #050507 70%); color: #f4f1ea; animation: shiftRecIn 0.6s ease both; }
+.shift-rec-card.is-out { animation: shiftRecOut 0.5s ease both; }
+.shift-rec-card__tag { font-family: "JetBrains Mono", monospace; font-size: 14px; letter-spacing: 2px; color: #ff6b81; }
+.shift-rec-card__big { word-break: keep-all; font-size: clamp(30px, 8.5vw, 64px); font-weight: 900; line-height: 1.3; letter-spacing: -1px; text-shadow: 0 0 24px rgba(255, 42, 75, 0.35); }
+.shift-rec-card__sub { margin-top: 6px; font-size: clamp(16px, 4.4vw, 24px); font-weight: 700; color: #ffb547; }
+.shift-rec-card__site { font-family: "JetBrains Mono", monospace; font-size: clamp(13px, 3.6vw, 18px); color: #cfd3dc; }
+.shift-rec-card__hint { position: absolute; bottom: 18px; left: 0; right: 0; font-size: 12px; color: #5d6270; }
+@keyframes shiftRecIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes shiftRecOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shift-rec-card, .shift-rec-card.is-out { animation: none; } }

@@ -4,6 +4,11 @@
    - shift.html          → 제1장 편의점 (shift-store.json)
    - shift.html?game=bus → 제2장 심야버스 (shift-bus.json)
 
+   녹화 모드 (주소 끝에 &record=1, 예: shift.html?game=bus&record=1)
+   - 숏폼 녹화용: 시작할 때 큰 제목 화면(대본의 recordHook), 플레이 중에는 ×·소리 버튼을 숨기고,
+     엔딩 뒤에 "직접 해 보기 · 심야 archive" 안내 화면을 보여 줘요. 소리는 자동으로 켜요.
+   - 컴퓨터에서는 「세로 녹화 창 열기」로 휴대폰 비율(9:16) 창을 따로 띄워 그 창만 녹화해요.
+
    2장부터 쓰는 장치
    - 수칙서 손상(damage): 사건이 시작될 때 수칙의 일부 단어가 번지거나(blur),
      누군가 다른 글로 덧써요(rewrite). 번진 단어는 화면에도 코드에도 남기지 않아요
@@ -42,6 +47,7 @@
   const asset = (p) => 'url("' + (String(p).startsWith('/') ? p : '/' + p) + '")';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+  const RECORD = new URLSearchParams(location.search).get('record') === '1';
   const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const store = {
     get(k) { try { return localStorage.getItem('game:' + k); } catch (e) { return null; } },
@@ -478,6 +484,7 @@
       buttons.unshift([data.nextLabel || '다음 이야기', () => { stopRun(); if (window.GameAudio) GameAudio.stop(); location.href = gameUrl(data.nextGame); }, true]);
     }
     openEnding('good', [badge, title, logBox, stats, actionButtons(buttons)]);
+    if (RECORD) recordOutro(r);
   }
 
   async function incident(snapshot) {
@@ -530,6 +537,7 @@
     nodes.push(actionButtons(buttons));
     if (state.usedContinue) nodes.push(el('p', 'shift-ending__note', '이어하기는 한 판에 한 번만 할 수 있어요.'));
     openEnding('bad', nodes, bad && bad.bg);
+    if (RECORD) recordOutro(r);
   }
 
   function continueFrom(snapshot) {
@@ -652,6 +660,53 @@
     $('#shift-open-archive').textContent = `엔딩 도감 (${unlockedCount()} / ${endingList().length})`;
   }
 
+  /* ---------- 녹화 모드 ---------- */
+  // 큰 글자 한 장 (시작 제목 / 끝 안내). 글은 모두 textContent 로 넣음
+  function recordCard(kind, tag, lines, sub) {
+    const card = el('div', 'shift-rec-card shift-rec-card--' + kind);
+    if (tag) card.append(el('p', 'shift-rec-card__tag', tag));
+    const big = el('p', 'shift-rec-card__big');
+    lines.forEach((t, i) => { if (i) big.append(el('br')); big.append(t); });
+    card.append(big);
+    (Array.isArray(sub) ? sub : [sub]).filter(Boolean).forEach((s, i) => card.append(el('p', i ? 'shift-rec-card__site' : 'shift-rec-card__sub', s)));
+    document.body.append(card);
+    return card;
+  }
+  async function recordHook() {
+    const hook = String(data.recordHook || (data.card && data.card.title) || data.title);
+    const card = recordCard('hook', data.chapter || '', hook.split('\n'), '수칙을 지켜라 · 심야 archive');
+    await sleep(2800);
+    card.classList.add('is-out');
+    await sleep(500);
+    card.remove();
+  }
+  async function recordOutro(r) {
+    await sleep(2600);
+    if (r !== run) return;
+    const card = recordCard('outro', '', ['당신이라면', '뭘 골랐을까요?'], ['직접 해 보기 · 심야 archive', location.host + ' · 로그인 없이 바로']);
+    card.append(el('p', 'shift-rec-card__hint', '(녹화를 멈추고 화면을 누르면 닫혀요)'));
+    card.addEventListener('click', () => card.remove());
+  }
+  function setupRecordMode() {
+    document.body.classList.add('shift-record');
+    $('#shift-warn-msg').textContent = '녹화 모드예요. 화면 녹화를 먼저 켜고 시작 버튼을 누르세요. 제목 화면 → 플레이 → 마지막 "직접 해 보기" 화면이 나오면 녹화를 멈추면 돼요. 앞부분은 잘라 내세요.';
+    // 컴퓨터: 휴대폰 비율 창을 따로 띄워서 그 창만 녹화 (좁은 창에서는 게임이 휴대폰 모양으로 보임)
+    if (window.innerWidth > 720) {
+      const pop = el('button', 'btn btn--ghost', '세로 녹화 창 열기 (컴퓨터용)');
+      pop.type = 'button';
+      pop.addEventListener('click', () => {
+        const h = Math.min(860, screen.availHeight - 60);
+        window.open(location.href, 'simya-record', 'width=' + Math.round(h * 9 / 16) + ',height=' + h);
+      });
+      $('.shift-intro .game-intro__actions').append(pop);
+    }
+  }
+  const begin = () => {
+    if (!RECORD) { start(); return; }
+    if (window.GameAudio && GameAudio.isMuted()) GameAudio.setMuted(false);   // 녹화에는 소리가 있어야 하니까
+    recordHook().then(start);
+  };
+
   /* ---------- 시작 ---------- */
   log.addEventListener('click', () => { if (skipTyping) skipTyping(false); });
 
@@ -666,14 +721,14 @@
     jumpscareOn = true;
     if (window.HorrorFX) HorrorFX.enableSound();   // 이 클릭이 소리 허용 역할
     if (window.GameAudio) GameAudio.unlock();
-    start();
+    begin();
   }
   $('#shift-start').addEventListener('click', beginWithFx);
   $('#shift-archive-play').addEventListener('click', beginWithFx);
   $('#shift-start-calm').addEventListener('click', () => {
     jumpscareOn = false;
     if (window.GameAudio) GameAudio.unlock();   // 점프스케어 없이 해도 배경 소리는 남김
-    start();
+    begin();
   });
   $('#shift-quit').addEventListener('click', () => {
     stopRun();
@@ -695,6 +750,7 @@
       document.documentElement.style.setProperty('--shift-bg', asset(data.bg));
       $('#shift-place').textContent = data.chapter || data.place;
       paintIntroCard();
+      if (RECORD) setupRecordMode();
       paintIntroArchiveButton();
       ['#shift-start', '#shift-start-calm', '#shift-open-archive'].forEach((s) => { $(s).disabled = false; });
       // 사이트 메뉴 「내 도감」(shift.html?view=archive)으로 들어오면 엔딩 도감을 바로 보여 줌

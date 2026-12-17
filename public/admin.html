@@ -70,6 +70,18 @@
       <p class="muted" style="font-size: 12px">검색으로 들어온 수는 구글 서치 콘솔·네이버 서치어드바이저의 "실적/리포트"에서 확인해요.</p>
     </section>
 
+    <!-- 마케팅 도구: 숏폼 녹화용 바로가기 (관리자 화면에만 있는 링크) -->
+    <section class="panel" aria-labelledby="rec-title">
+      <h2 class="panel__title" id="rec-title">녹화 모드 바로가기</h2>
+      <p class="muted" style="font-size: 13px">숏폼 영상을 찍을 때 써요. 제목 화면 → 플레이 → "직접 해 보기" 안내 화면 순서로 나와요. 화면 녹화를 먼저 켜고 시작하세요. 컴퓨터에서는 시작 화면의 「세로 녹화 창 열기」를 누르면 휴대폰 비율 창이 열려요.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+        <a class="btn btn--primary btn--sm" href="shift.html?record=1" target="_blank" rel="noopener">제1장 편의점 녹화</a>
+        <a class="btn btn--primary btn--sm" href="shift.html?game=bus&amp;record=1" target="_blank" rel="noopener">제2장 심야버스 녹화</a>
+        <a class="btn btn--ghost btn--sm" href="shift.html?game=bus&amp;record=1&amp;debug=1" target="_blank" rel="noopener">심야버스 녹화 (정답 표시)</a>
+      </div>
+      <p class="muted" style="font-size: 12px; margin-top: 8px">「정답 표시」는 선택지마다 정답·위반이 보여서 찍을 장면을 고를 때 써요. 이 화면은 영상에 나오지 않게 미리 연습용으로만 쓰세요. 괴담 글은 글 보기 화면의 「녹화용 화면」 버튼으로 찍어요.</p>
+    </section>
+
     <h2 class="panel__title" style="font-size: 20px; margin-top: 8px">신고 관리</h2>
     <div class="filter-bar__group" role="tablist" aria-label="처리 상태" data-toggle-group="selected">
       <button type="button" class="toggle toggle--solid" role="tab" aria-selected="true" data-status="open">대기 중 <span class="mono" id="admin-open-count"></span></button>

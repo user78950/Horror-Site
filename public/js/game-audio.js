@@ -330,5 +330,5 @@
 
   window.addEventListener('pagehide', () => stop(0.1));
 
-  window.GameAudio = { unlock, start, setTension, sfx, key, stop, bindToggle, isMuted: () => muted };
+  window.GameAudio = { unlock, start, setTension, sfx, key, stop, bindToggle, setMuted, isMuted: () => muted };
 })();

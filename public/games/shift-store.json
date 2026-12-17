@@ -4,6 +4,7 @@
   "title": "24시 편의점 · 1일차",
   "place": "24시 편의점",
   "chapter": "제1장 · 24시 편의점",
+  "recordHook": "편의점 야간 알바\n수칙.\n하나라도 어기면…",
   "bg": "images/shift-store-bg.jpg",
   "badBg": "images/shift-bad-bg.jpg",
   "dangerMax": 3,

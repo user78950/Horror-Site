@@ -4,6 +4,7 @@
   "title": "472번 심야버스 · 1회차",
   "place": "472번 심야버스",
   "chapter": "제2장 · 472번 심야버스",
+  "recordHook": "472번 심야버스\n기사 수칙.\n맨 뒷자리 승객이\n인사하면…",
   "bg": "images/shift-bus-bg.jpg",
   "badBg": "images/shift-bad-bg.jpg",
   "dangerMax": 3,
